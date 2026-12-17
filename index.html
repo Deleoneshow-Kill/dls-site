@@ -296,6 +296,7 @@
     .of-kpi span { color:var(--muted); font-size:.85rem; }
     .of-kpi.wait b { color:#ffc861; }
     .of-kpi.load b { color:var(--cyan); }
+    .of-kpi small { color:var(--muted); font-size:.78rem; margin-top:2px; }
     .spark { display:flex; align-items:flex-end; gap:2px; height:22px; margin-top:4px; }
     .spark i { flex:1; background:linear-gradient(180deg,#35c4ff,#1f7dff); border-radius:2px 2px 0 0; min-height:2px; }
     .of-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
@@ -478,18 +479,18 @@
             <section class="ev" id="empresa-virtual">
       <div class="wrap">
         <h2>Seu escritório virtual, trabalhando ao vivo</h2>
-        <p>É assim que a DLS pode montar a operação do seu negócio: salas por departamento, com agentes de IA trabalhando nas tarefas e <strong>pedindo a sua aprovação</strong> no que importa. Os agentes avançam nas tarefas sozinhos, mas o que importa fica parado esperando o seu ok. É uma <strong>demonstração com tarefas fictícias</strong>, que muda conforme o ramo escolhido na simulação logo abaixo.</p>
+        <p>É assim que a DLS pode montar a operação do seu negócio: um departamento para cada área, com funcionários virtuais (agentes de IA) fazendo as tarefas e <strong>pedindo a sua aprovação</strong> no que importa. Os agentes avançam nas tarefas sozinhos, mas o que importa fica parado esperando o seu ok. É uma <strong>demonstração com tarefas fictícias</strong>, que muda conforme o ramo escolhido na simulação logo abaixo.</p>
         <div class="of-head">
-          <div class="of-kpi"><b id="k-salas">0</b><span>salas trabalhando</span></div>
-          <div class="of-kpi"><b id="k-robos">0</b><span>agentes trabalhando</span></div>
-          <div class="of-kpi wait"><b id="k-espera">0</b><span>esperando você</span></div>
-          <div class="of-kpi load"><span>Carga atual</span><b id="k-carga">0%</b><div class="spark" id="spark" aria-hidden="true"></div></div>
+          <div class="of-kpi"><b id="k-salas">0</b><span>departamentos trabalhando agora</span></div>
+          <div class="of-kpi"><b id="k-robos">0</b><span>funcionários virtuais trabalhando</span></div>
+          <div class="of-kpi wait"><b id="k-espera">0</b><span>tarefas esperando a sua aprovação</span></div>
+          <div class="of-kpi load"><span>Sua empresa está trabalhando</span><b id="k-carga">0%</b><small id="k-carga-txt"></small><div class="spark" id="spark" aria-hidden="true"></div></div>
         </div>
         <div class="combo ev-combo">
           <label for="ev-seg">Escolha o ramo da empresa para ver o escritório dela:</label>
           <input id="ev-seg" list="sim-segs" type="text" autocomplete="off" placeholder="Digite ou escolha: hospital, clínica, seguradora, contabilidade, loja...">
         </div>
-        <ol class="legend"><li><b>Cada quadro é uma sala</b> (um departamento da empresa).</li><li><b>Verde, "IA operando":</b> os agentes estão trabalhando sozinhos na tarefa.</li><li><b>Amarelo, "esperando você":</b> a tarefa está pronta e só segue com a sua aprovação. Clique em <b>Aprovar</b>.</li></ol>
+        <ol class="legend"><li><b>Cada quadro é um departamento</b> da empresa.</li><li><b>Verde, "IA operando":</b> os funcionários virtuais estão fazendo a tarefa sozinhos.</li><li><b>Amarelo, "esperando você":</b> a tarefa está pronta e só segue se você disser sim. Clique em <b>Aprovar</b>.</li></ol>
         <p class="ev-agents"><strong id="ev-for"></strong></p>
         <div class="of-grid" id="rooms"></div>
         <div class="feed" aria-live="polite"><h3>Atividade ao vivo <span id="k-conc">0 concluídas</span></h3><ul id="feed"></ul></div>
@@ -706,7 +707,7 @@ function paint(){var ws=0,rb=0,wt=0;rooms.forEach(function(r){var task=r.d.c[r.i
  r.x.innerHTML="";r.x.appendChild(el("b","","Depois: "));r.x.appendChild(document.createTextNode(nxt[0]));
  r.fill.style.width=Math.round(r.p)+"%";r.btn.hidden=!waiting});
  document.getElementById("k-salas").textContent=ws;document.getElementById("k-robos").textContent=rb;document.getElementById("k-espera").textContent=wt;document.getElementById("k-conc").textContent=conc+" concluídas";
- var load=Math.round(ws/rooms.length*100);document.getElementById("k-carga").textContent=load+"%";hist.push(load);if(hist.length>20)hist.shift();var sp=document.getElementById("spark");sp.innerHTML="";hist.forEach(function(h){var i=document.createElement("i");i.style.height=Math.max(8,h)+"%";sp.appendChild(i)})}
+ var load=Math.round(ws/rooms.length*100);document.getElementById("k-carga").textContent=load+"%";document.getElementById("k-carga-txt").textContent=ws+" de "+rooms.length+" departamentos estão trabalhando agora";hist.push(load);if(hist.length>20)hist.shift();var sp=document.getElementById("spark");sp.innerHTML="";hist.forEach(function(h){var i=document.createElement("i");i.style.height=Math.max(8,h)+"%";sp.appendChild(i)})}
 function step(){rooms.forEach(function(r){if(r.flash>0)r.flash--;if(r.ph==="wait"){r.w++;if(r.ok||r.w>22){if(r.ok){log("Você aprovou: "+r.d.c[r.i][0],"you");r.flash=4}r.ph="work";r.ok=false;r.w=0}return}
  var before=r.p;r.p+=r.sp+Math.random()*2;if(r.p>=55&&before<55&&!r.asked&&rooms.filter(function(x){return x.ph==="wait"}).length<2&&(r.i%2===0||Math.random()<.4)){r.asked=true;r.p=55;r.ph="wait";r.w=0;log(r.d.n+": "+r.d.c[r.i][1]+" terminou o preparo e pediu a sua aprovação","");}
  if(r.p>=100){r.p=0;r.asked=false;conc++;log(r.d.n+": concluído, "+r.d.c[r.i][0],"ok");r.i=(r.i+1)%r.d.c.length}});paint()}
