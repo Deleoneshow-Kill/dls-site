@@ -341,6 +341,34 @@
     .feed li.ok { color:#4ff0cf; }
     .room.approved { border-color:#4ff0cf; box-shadow:0 0 22px rgba(79,240,207,.4); }
     .room.approved .badge { border-color:#4ff0cf; color:#4ff0cf; }
+    .scene { height:150px; padding:44px 8px 6px; justify-content:space-around; align-items:flex-end; gap:6px; background:linear-gradient(180deg,#0d2d49 0 62%,#14405f 62% 100%); }
+    .bub { position:absolute; left:8px; right:8px; top:6px; font-size:.78rem; line-height:1.25; background:rgba(255,255,255,.92); color:#06162a; border-radius:9px; padding:5px 8px; font-weight:700; }
+    .room.waiting .bub { background:#ffc861; }
+    .pw { display:flex; flex-direction:column; align-items:center; position:relative; min-width:0; flex:1; }
+    .pe { font-size:2rem; line-height:1; filter:grayscale(.5) opacity(.75); }
+    .pd { width:100%; max-width:64px; height:16px; margin-top:-6px; border-radius:4px; background:linear-gradient(180deg,#8a5a2b,#5d3a18); border:1px solid #c28a4a; }
+    .pn { font-size:.66rem; color:var(--muted); margin-top:3px; text-align:center; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pw.act .pe, .pw.ask .pe { filter:none; }
+    .pw.act .pe { animation:work .7s ease-in-out infinite; }
+    .pw.ask .pe { animation:work 1.4s ease-in-out infinite; }
+    .pw.act .pn, .pw.ask .pn { color:#4ff0cf; font-weight:800; }
+    .pw.ask .pn { color:#ffc861; }
+    @keyframes work { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+    .tl { list-style:none; margin:2px 0 0; padding:0; display:grid; gap:2px; }
+    .tl li { font-size:.78rem; color:var(--muted); }
+    .tl li.done { color:#4ff0cf; text-decoration:line-through; text-decoration-color:rgba(79,240,207,.4); }
+    .tl li { display:flex; justify-content:space-between; gap:8px; }
+    .tg { font-style:normal; font-size:.68rem; font-weight:800; white-space:nowrap; padding:1px 6px; border-radius:5px; border:1px solid currentColor; align-self:flex-start; }
+    .pp { position:absolute; right:6%; top:2px; font-size:1.15rem; }
+    .pw.act .pp { animation:work .7s ease-in-out infinite; }
+    .pw.sup { flex:.8; border-left:2px dashed rgba(255,255,255,.25); padding-left:4px; }
+    .pw.sup .pe { filter:none; } .pw.sup .pn { color:#ffc861; font-weight:800; }
+    .org { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:14px 0; }
+    .org .on { display:grid; justify-items:center; padding:8px 12px; border:1px solid rgba(53,196,255,.4); border-radius:10px; background:rgba(4,16,30,.9); min-width:120px; }
+    .org .on span { font-size:1.6rem; } .org .on small { color:var(--muted); font-size:.72rem; }
+    .org i { font-style:normal; color:var(--cyan); transform:rotate(-90deg); }
+    .tl li.act { color:#fff; font-weight:700; }
+    .tl li.ask { color:#ffc861; font-weight:700; }
   </style>
 </head>
 <body>
@@ -492,6 +520,15 @@
         </div>
         <ol class="legend"><li><b>Cada quadro é um departamento</b> da empresa.</li><li><b>Verde, "IA operando":</b> os funcionários virtuais estão fazendo a tarefa sozinhos.</li><li><b>Amarelo, "esperando você":</b> a tarefa está pronta e só segue se você disser sim. Clique em <b>Aprovar</b>.</li></ol>
         <p class="ev-agents"><strong id="ev-for"></strong></p>
+        <div class="org" aria-label="Quem responde a quem">
+          <div class="on"><span>🏛️</span><b>Diretoria</b><small>você decide</small></div>
+          <i>⬇</i>
+          <div class="on"><span>🧑‍💼</span><b>Gerente geral</b><small>junta os relatórios</small></div>
+          <i>⬇</i>
+          <div class="on"><span>👔</span><b>Supervisores</b><small>um por departamento</small></div>
+          <i>⬇</i>
+          <div class="on"><span>👩‍💻</span><b>Funcionários virtuais</b><small>fazem as tarefas</small></div>
+        </div>
         <div class="of-grid" id="rooms"></div>
         <div class="feed" aria-live="polite"><h3>Atividade ao vivo <span id="k-conc">0 concluídas</span></h3><ul id="feed"></ul></div>
         <div class="ev-note">Demonstração visual com tarefas fictícias, só para ilustrar o modelo. Não representa um cliente nem um resultado da DLS. Cada empresa tem seus departamentos, regras e limites, definidos na análise gratuita.</div>
@@ -687,12 +724,16 @@ function nz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-
 function pick(q){var n=nz(q);if(/hospital|plano de saude|operadora/.test(n))return"hospital";if(/odont|dentista|clinica|medic|estetica|fisio|psicolog|nutri|veterin|laborat|imagem|pet|farmac/.test(n))return"clinica";if(/segur|corret/.test(n))return"seguro";if(/contab|advoc|cartorio|despach/.test(n))return"contabil";if(/loja|comerc|varejo|supermerc|padaria|restaur|distribu|atacad|industr|e-commerce|moda|autope|oficina|escola|academia|salao/.test(n))return"comercio";return"geral"}
 
 var COLORS=["#4ff0cf","#35c4ff","#ffc861","#b79cff","#ff8fa3"],STEPS=["Lendo o pedido","Preparando o rascunho","Conferindo as regras da empresa","Finalizando para a revisão"];
+var EM=["👩‍💼","👨‍💻","🧑‍💼"],CL=["Ana Lima","Carlos Souza","Marta Reis","João Pereira","Paula Alves","Rui Matos"];
+function theme(name){var n=nz(name),T=[[/recep|agenda/,"🛎️",["📞","🗓️","💻"],1],[/atend/,"🎧",["🎧","🎤","💬"],1],[/fatur|financ|conta|obrig|confer/,"🧾",["🧾","💰","🧮"],0],[/cobr/,"💵",["📞","🧾","💰"],1],[/supri|estoq|cotac|compra/,"📦",["📦","🚚","📋"],0],[/vend|renov/,"🤝",["📈","📞","🤝"],1],[/market/,"📣",["📣","🎨","📱"],0],[/dire|gest|assist/,"🏛️",["📊","🗂️","☎️"],0]];
+ for(var i=0;i<T.length;i++)if(T[i][0].test(n))return{s:T[i][1],p:T[i][2],c:T[i][3]};return{s:"💼",p:["💻","📋","☎️"],c:0}}
 var rooms=[],grid=document.getElementById("rooms"),tm=null,hist=[],reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function mk(d,k){var ag=d.a.split(", ").map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)});return{d:d,ag:ag,i:0,p:(k*17)%45,ph:"work",w:0,ok:false,sp:2+((k*3)%4)*0.8,done:0,el:null}}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function build(key){DEP=P[key];clearInterval(tm);grid.innerHTML="";hist=[];conc=0;if(feed)feed.innerHTML="";rooms=DEP.map(mk);
- rooms.forEach(function(r){var c=el("article","room");var top=el("div","room-top");top.appendChild(el("h3","",r.d.n));r.badge=el("span","badge","IA OPERANDO");top.appendChild(r.badge);c.appendChild(top);
-  var sc=el("div","scene");var ags=el("div","agents");r.ag.slice(0,3).forEach(function(n,j){var a=el("span","av",n.charAt(0));a.style.background=COLORS[j%5];a.title=n;ags.appendChild(a)});sc.appendChild(ags);for(var q=0;q<3;q++)sc.appendChild(el("span","desk"));c.appendChild(sc);
+ rooms.forEach(function(r){var c=el("article","room");var top=el("div","room-top");r.th=theme(r.d.n);top.appendChild(el("h3","",r.th.s+" "+r.d.n));r.badge=el("span","badge","IA OPERANDO");top.appendChild(r.badge);c.appendChild(top);
+  var sc=el("div","scene");r.ws=[];r.bub=el("div","bub");sc.appendChild(r.bub);r.ag.slice(0,3).forEach(function(n,j){var w=el("div","pw");w.appendChild(el("span","pe",EM[j%3]));w.appendChild(el("span","pp",r.th.p[j%3]));w.appendChild(el("span","pd"));w.appendChild(el("span","pn",n));sc.appendChild(w);r.ws.push(w)});
+  var sv=el("div","pw sup");sv.appendChild(el("span","pe","👔"));sv.appendChild(el("span","pp","📋"));sv.appendChild(el("span","pn","Supervisor"));sc.appendChild(sv);c.appendChild(sc);
   var b=el("div","room-body");r.t=el("div","");r.n=el("div","now");r.x=el("div","");r.bar=el("div","bar");r.fill=el("i");r.bar.appendChild(r.fill);r.btn=el("button","","Aprovar");r.btn.type="button";r.btn.hidden=true;r.btn.addEventListener("click",function(){r.ok=true});
   b.appendChild(r.t);b.appendChild(r.n);b.appendChild(r.x);b.appendChild(r.bar);b.appendChild(r.btn);c.appendChild(b);r.el=c;grid.appendChild(c)});
  document.getElementById("ev-for").textContent="Exemplo para: "+LABEL[key]+" (muda conforme o ramo escolhido na simulação)";
@@ -702,9 +743,13 @@ var conc=0,feed=document.getElementById("feed");
 function log(txt,cls){var li=document.createElement("li");if(cls)li.className=cls;li.textContent=now()+"  "+txt;feed.insertBefore(li,feed.firstChild);while(feed.children.length>6)feed.removeChild(feed.lastChild)}
 function paint(){var ws=0,rb=0,wt=0;rooms.forEach(function(r){var task=r.d.c[r.i],nxt=r.d.c[(r.i+1)%r.d.c.length];var waiting=r.ph==="wait";if(waiting)wt++;else{ws++;rb+=Math.min(r.ag.length,3)}
  r.el.className="room"+(waiting?" waiting":"")+(r.flash>0?" approved":"");r.badge.textContent=r.flash>0?"APROVADO POR VOCÊ":(waiting?"ESPERANDO VOCÊ":"IA OPERANDO");
- r.t.innerHTML="";r.t.appendChild(el("b","","Tarefa: "));r.t.appendChild(document.createTextNode(task[0]+" ("+task[1]+")"));
+ var N=r.d.c.length,nw=r.ws.length,ai=0,f=false;r.ws.forEach(function(w,j){if(!f&&nz(r.ag[j])===nz(task[1])){ai=j;f=true}});if(!f)ai=r.i%nw;
+ r.ws.forEach(function(w,j){w.className="pw"+(j===ai?(waiting?" ask":" act"):"")});
+ var who=r.th.c?"Atendendo "+CL[(r.i+rooms.indexOf(r))%6]+": ":"";
+ r.bub.textContent=r.flash>0?"✔ Aprovado! Obrigado.":waiting?"✋ Pronto! Preciso do seu ok. "+who+task[0]:r.th.p[ai%3]+" "+who+task[0];
+ r.t.innerHTML="";r.t.appendChild(el("b","","Tarefas de hoje: "));r.t.appendChild(document.createTextNode(N+" no total · "+r.i+" feita"+(r.i===1?"":"s")+" · 1 em andamento · "+(N-r.i-1)+" na fila"));
  r.n.innerHTML="";r.n.appendChild(el("b","","Agora: "));r.n.appendChild(document.createTextNode(r.flash>0?"aprovado, seguindo para a execução":waiting?"pronto, aguardando a sua aprovação":STEPS[Math.min(3,Math.floor(r.p/25))]));
- r.x.innerHTML="";r.x.appendChild(el("b","","Depois: "));r.x.appendChild(document.createTextNode(nxt[0]));
+ r.x.innerHTML="";var ul=el("ul","tl");r.d.c.forEach(function(t,j){var s=j<r.i?"done":j===r.i?(waiting?"ask":"act"):"q";var ic=j<r.i?"✅":j===r.i?(waiting?"✋":"🔧"):"⬜";var li=el("li",s,ic+" "+t[0]);var tg=el("em","tg",j<r.i?"feita":j===r.i?(waiting?"parada, esperando você":"rodando agora"):"pendente");li.appendChild(tg);ul.appendChild(li)});r.x.appendChild(ul);
  r.fill.style.width=Math.round(r.p)+"%";r.btn.hidden=!waiting});
  document.getElementById("k-salas").textContent=ws;document.getElementById("k-robos").textContent=rb;document.getElementById("k-espera").textContent=wt;document.getElementById("k-conc").textContent=conc+" concluídas";
  var load=Math.round(ws/rooms.length*100);document.getElementById("k-carga").textContent=load+"%";document.getElementById("k-carga-txt").textContent=ws+" de "+rooms.length+" departamentos estão trabalhando agora";hist.push(load);if(hist.length>20)hist.shift();var sp=document.getElementById("spark");sp.innerHTML="";hist.forEach(function(h){var i=document.createElement("i");i.style.height=Math.max(8,h)+"%";sp.appendChild(i)})}
