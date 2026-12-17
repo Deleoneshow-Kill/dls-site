@@ -325,6 +325,21 @@
     .rest .scene { background:radial-gradient(circle at 50% 40%,rgba(122,140,255,.35),transparent 60%),linear-gradient(135deg,#0c1740,#060d22); align-items:center; font-size:1.6rem; }
     @media (max-width: 960px) { .of-head { grid-template-columns:1fr 1fr; } .of-grid { grid-template-columns:1fr 1fr; } }
     @media (max-width: 560px) { .of-grid { grid-template-columns:1fr; } }
+  
+    .legend { margin:10px 0 6px; padding-left:20px; color:var(--muted); font-size:.92rem; }
+    .legend b { color:var(--text); }
+    .ev-combo { margin:14px 0 4px; max-width:640px; }
+    .ev-combo label { display:block; margin-bottom:4px; font-weight:700; }
+    .ev-combo input { width:100%; font:inherit; color:var(--text); background:#030a1c; border:1px solid var(--cyan); border-radius:8px; padding:11px 12px; }
+    .feed { margin-top:16px; border:1px solid rgba(47,211,176,.4); border-radius:12px; padding:12px 14px; background:rgba(4,16,30,.9); }
+    .feed h3 { margin:0 0 8px; font-size:.9rem; display:flex; justify-content:space-between; color:var(--cyan); }
+    .feed h3 span { color:#4ff0cf; }
+    .feed ul { list-style:none; margin:0; padding:0; font-size:.84rem; max-height:150px; overflow:hidden; }
+    .feed li { padding:3px 0; border-bottom:1px dashed rgba(53,196,255,.18); color:var(--muted); animation: pop .35s ease both; }
+    .feed li.you { color:#ffc861; }
+    .feed li.ok { color:#4ff0cf; }
+    .room.approved { border-color:#4ff0cf; box-shadow:0 0 22px rgba(79,240,207,.4); }
+    .room.approved .badge { border-color:#4ff0cf; color:#4ff0cf; }
   </style>
 </head>
 <body>
@@ -470,8 +485,14 @@
           <div class="of-kpi wait"><b id="k-espera">0</b><span>esperando você</span></div>
           <div class="of-kpi load"><span>Carga atual</span><b id="k-carga">0%</b><div class="spark" id="spark" aria-hidden="true"></div></div>
         </div>
+        <div class="combo ev-combo">
+          <label for="ev-seg">Escolha o ramo da empresa para ver o escritório dela:</label>
+          <input id="ev-seg" list="sim-segs" type="text" autocomplete="off" placeholder="Digite ou escolha: hospital, clínica, seguradora, contabilidade, loja...">
+        </div>
+        <ol class="legend"><li><b>Cada quadro é uma sala</b> (um departamento da empresa).</li><li><b>Verde, "IA operando":</b> os agentes estão trabalhando sozinhos na tarefa.</li><li><b>Amarelo, "esperando você":</b> a tarefa está pronta e só segue com a sua aprovação. Clique em <b>Aprovar</b>.</li></ol>
         <p class="ev-agents"><strong id="ev-for"></strong></p>
         <div class="of-grid" id="rooms"></div>
+        <div class="feed" aria-live="polite"><h3>Atividade ao vivo <span id="k-conc">0 concluídas</span></h3><ul id="feed"></ul></div>
         <div class="ev-note">Demonstração visual com tarefas fictícias, só para ilustrar o modelo. Não representa um cliente nem um resultado da DLS. Cada empresa tem seus departamentos, regras e limites, definidos na análise gratuita.</div>
         <p><a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vi%20o%20escrit%C3%B3rio%20virtual%20no%20site%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer">Quero um escritório virtual no meu negócio</a></p>
       </div>
@@ -632,7 +653,8 @@ function vals(){var r=[];box.querySelectorAll("input").forEach(function(i){var x
 function calc(){if(!cur)return;var g=cur.calc(vals());document.getElementById("sim-res").textContent=fmt.format(g);document.getElementById("sim-ano").textContent="Em 12 meses, com as mesmas premissas: "+fmt.format(g*12);document.getElementById("sim-formula").textContent="Como é calculado: "+cur.formula+"."}
 function draw(m){cur=m;box.innerHTML="";if(!m){box.innerHTML='<p class="small">Os campos do seu ramo aparecem aqui. Você pode ajustar cada número.</p>';document.getElementById("sim-proc").textContent="Escolha o seu ramo para ver um exemplo";document.getElementById("sim-desc").textContent="Digite ou selecione acima. A simulação usa o modelo de automação mais comum do seu tipo de negócio.";document.getElementById("sim-res").textContent="R$ 0";document.getElementById("sim-ano").textContent="";document.getElementById("sim-formula").textContent="";return}m.campos.forEach(function(c,k){var l=document.createElement("label");l.textContent=c[0];l.htmlFor="sim-"+k;var i=document.createElement("input");i.id="sim-"+k;i.type="number";i.min="0";i.step="any";i.inputMode="decimal";i.value=c[1];i.addEventListener("input",calc);box.appendChild(l);box.appendChild(i)});document.getElementById("sim-proc").textContent=m.proc;document.dispatchEvent(new CustomEvent("simmodel",{detail:m.key}));document.getElementById("sim-desc").textContent=m.desc;calc()}
 function find(q){var n=nz(q);if(n.length<2)return null;var e=SEG.filter(function(s){return nz(s.n)===n})[0];if(e)return M[e.m];var p=SEG.filter(function(s){return nz(s.n+" "+s.k).indexOf(n)>-1})[0];return p?M[p.m]:M.geral}
-inp.addEventListener("input",function(){draw(find(inp.value));document.dispatchEvent(new CustomEvent("simseg",{detail:inp.value}))});
+function entry(q){var n=nz(q);if(n.length<2)return null;var e=SEG.filter(function(s){return nz(s.n)===n})[0];if(e)return e;return SEG.filter(function(s){return nz(s.n+" "+s.k).indexOf(n)>-1})[0]||null}
+inp.addEventListener("input",function(){draw(find(inp.value));var e=entry(inp.value);document.dispatchEvent(new CustomEvent("simseg",{detail:e?e.n:inp.value,bubbles:false}))});
 draw(null);
 })();
 </script>
@@ -667,27 +689,32 @@ var COLORS=["#4ff0cf","#35c4ff","#ffc861","#b79cff","#ff8fa3"],STEPS=["Lendo o p
 var rooms=[],grid=document.getElementById("rooms"),tm=null,hist=[],reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function mk(d,k){var ag=d.a.split(", ").map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)});return{d:d,ag:ag,i:0,p:(k*17)%45,ph:"work",w:0,ok:false,sp:2+((k*3)%4)*0.8,done:0,el:null}}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
-function build(key){DEP=P[key];clearInterval(tm);grid.innerHTML="";hist=[];rooms=DEP.map(mk);
+function build(key){DEP=P[key];clearInterval(tm);grid.innerHTML="";hist=[];conc=0;if(feed)feed.innerHTML="";rooms=DEP.map(mk);
  rooms.forEach(function(r){var c=el("article","room");var top=el("div","room-top");top.appendChild(el("h3","",r.d.n));r.badge=el("span","badge","IA OPERANDO");top.appendChild(r.badge);c.appendChild(top);
   var sc=el("div","scene");var ags=el("div","agents");r.ag.slice(0,3).forEach(function(n,j){var a=el("span","av",n.charAt(0));a.style.background=COLORS[j%5];a.title=n;ags.appendChild(a)});sc.appendChild(ags);for(var q=0;q<3;q++)sc.appendChild(el("span","desk"));c.appendChild(sc);
   var b=el("div","room-body");r.t=el("div","");r.n=el("div","now");r.x=el("div","");r.bar=el("div","bar");r.fill=el("i");r.bar.appendChild(r.fill);r.btn=el("button","","Aprovar");r.btn.type="button";r.btn.hidden=true;r.btn.addEventListener("click",function(){r.ok=true});
   b.appendChild(r.t);b.appendChild(r.n);b.appendChild(r.x);b.appendChild(r.bar);b.appendChild(r.btn);c.appendChild(b);r.el=c;grid.appendChild(c)});
  document.getElementById("ev-for").textContent="Exemplo para: "+LABEL[key]+" (muda conforme o ramo escolhido na simulação)";
- paint();if(!reduce)tm=setInterval(step,700)}
+ paint();tm=setInterval(step,800)}
+function now(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+var conc=0,feed=document.getElementById("feed");
+function log(txt,cls){var li=document.createElement("li");if(cls)li.className=cls;li.textContent=now()+"  "+txt;feed.insertBefore(li,feed.firstChild);while(feed.children.length>6)feed.removeChild(feed.lastChild)}
 function paint(){var ws=0,rb=0,wt=0;rooms.forEach(function(r){var task=r.d.c[r.i],nxt=r.d.c[(r.i+1)%r.d.c.length];var waiting=r.ph==="wait";if(waiting)wt++;else{ws++;rb+=Math.min(r.ag.length,3)}
- r.el.className="room"+(waiting?" waiting":"");r.badge.textContent=waiting?"ESPERANDO VOCÊ":"IA OPERANDO";
- r.t.innerHTML="";var b1=el("b","","Tarefa: ");r.t.appendChild(b1);r.t.appendChild(document.createTextNode(task[0]+" ("+task[1]+")"));
- r.n.innerHTML="";r.n.appendChild(el("b","","Executando agora: "));r.n.appendChild(document.createTextNode(waiting?"aguardando a sua aprovação":STEPS[Math.min(3,Math.floor(r.p/25))]));
- r.x.innerHTML="";r.x.appendChild(el("b","","Próximo: "));r.x.appendChild(document.createTextNode(nxt[0]));
+ r.el.className="room"+(waiting?" waiting":"")+(r.flash>0?" approved":"");r.badge.textContent=r.flash>0?"APROVADO POR VOCÊ":(waiting?"ESPERANDO VOCÊ":"IA OPERANDO");
+ r.t.innerHTML="";r.t.appendChild(el("b","","Tarefa: "));r.t.appendChild(document.createTextNode(task[0]+" ("+task[1]+")"));
+ r.n.innerHTML="";r.n.appendChild(el("b","","Agora: "));r.n.appendChild(document.createTextNode(r.flash>0?"aprovado, seguindo para a execução":waiting?"pronto, aguardando a sua aprovação":STEPS[Math.min(3,Math.floor(r.p/25))]));
+ r.x.innerHTML="";r.x.appendChild(el("b","","Depois: "));r.x.appendChild(document.createTextNode(nxt[0]));
  r.fill.style.width=Math.round(r.p)+"%";r.btn.hidden=!waiting});
- document.getElementById("k-salas").textContent=ws;document.getElementById("k-robos").textContent=rb;document.getElementById("k-espera").textContent=wt;
+ document.getElementById("k-salas").textContent=ws;document.getElementById("k-robos").textContent=rb;document.getElementById("k-espera").textContent=wt;document.getElementById("k-conc").textContent=conc+" concluídas";
  var load=Math.round(ws/rooms.length*100);document.getElementById("k-carga").textContent=load+"%";hist.push(load);if(hist.length>20)hist.shift();var sp=document.getElementById("spark");sp.innerHTML="";hist.forEach(function(h){var i=document.createElement("i");i.style.height=Math.max(8,h)+"%";sp.appendChild(i)})}
-function step(){rooms.forEach(function(r){if(r.ph==="wait"){r.w++;if(r.ok||r.w>8){r.ph="work";r.ok=false;r.w=0}return}
- r.p+=r.sp+Math.random()*2;if(r.p>=55&&r.p<60&&r.i%2===0&&!r.asked){r.asked=true;r.ph="wait";r.w=0}
- if(r.p>=100){r.p=0;r.asked=false;r.i=(r.i+1)%r.d.c.length}});paint()}
-document.addEventListener("simseg",function(e){var k=pick(e.detail||"");if(String(e.detail||"").trim().length<2)k="geral";if(k!==curKey){curKey=k;build(k)}});
+function step(){rooms.forEach(function(r){if(r.flash>0)r.flash--;if(r.ph==="wait"){r.w++;if(r.ok||r.w>22){if(r.ok){log("Você aprovou: "+r.d.c[r.i][0],"you");r.flash=4}r.ph="work";r.ok=false;r.w=0}return}
+ var before=r.p;r.p+=r.sp+Math.random()*2;if(r.p>=55&&before<55&&!r.asked&&rooms.filter(function(x){return x.ph==="wait"}).length<2&&(r.i%2===0||Math.random()<.4)){r.asked=true;r.p=55;r.ph="wait";r.w=0;log(r.d.n+": "+r.d.c[r.i][1]+" terminou o preparo e pediu a sua aprovação","");}
+ if(r.p>=100){r.p=0;r.asked=false;conc++;log(r.d.n+": concluído, "+r.d.c[r.i][0],"ok");r.i=(r.i+1)%r.d.c.length}});paint()}
+var evSeg=document.getElementById("ev-seg"),simSeg=document.getElementById("sim-seg");
+evSeg.addEventListener("input",function(){simSeg.value=evSeg.value;simSeg.dispatchEvent(new Event("input"))});
+document.addEventListener("simseg",function(e){if(evSeg.value!==simSeg.value)evSeg.value=simSeg.value;var k=pick(e.detail||"");if(String(e.detail||"").trim().length<2)k="geral";if(k!==curKey){curKey=k;build(k)}});
 var curKey="geral";build("geral");
-if(reduce){rooms.forEach(function(r,i){r.p=40+i*10;if(i%2===0)r.ph="wait"});paint()}
+
 })();
 </script>
 </body>
