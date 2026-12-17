@@ -235,6 +235,8 @@
     }
   
     .sim { padding: 44px 0; }
+    .sim .combo { margin:18px 0; max-width:620px; }
+    .sim .combo label { color:var(--text); font-weight:600; }
     .sim .tabs { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
     .sim .tabs button { font:inherit; color:var(--text); background:rgba(8,26,62,.9); border:1px solid var(--line); border-radius:10px; padding:10px 16px; cursor:pointer; }
     .sim .tabs button[aria-pressed="true"] { background:var(--blue); border-color:var(--cyan); font-weight:700; }
@@ -326,10 +328,10 @@
         </div>
         <ul class="sol">
           <li class="card"><svg class="ic"><use href="#i-cloud"/></svg><h3>Integração de Sistemas</h3><p>Conecte seus sistemas de forma inteligente.</p></li>
-          <li class="card"><svg class="ic"><use href="#i-gear"/></svg><h3>Automação de Processos</h3><p>Ganhe produtividade e reduza custos.</p></li>
+          <li class="card"><svg class="ic"><use href="#i-gear"/></svg><h3>Automação de Processos</h3><p>Menos retrabalho e mais controle.</p></li>
           <li class="card"><svg class="ic"><use href="#i-brain"/></svg><h3>Inteligência Artificial</h3><p>Decisões mais precisas e estratégicas.</p></li>
           <li class="card"><svg class="ic wa"><use href="#i-wa"/></svg><h3>Atendimento via WhatsApp</h3><p>Seu cliente sempre conectado.</p></li>
-          <li class="card"><svg class="ic"><use href="#i-bars"/></svg><h3>Análise de Dados</h3><p>Transforme dados em resultados.</p></li>
+          <li class="card"><svg class="ic"><use href="#i-bars"/></svg><h3>Análise de Dados</h3><p>Dados organizados para decidir melhor.</p></li>
           <li class="card"><svg class="ic"><use href="#i-code"/></svg><h3>Desenvolvimento Sob Medida</h3><p>Sistemas personalizados para o seu negócio.</p></li>
         </ul>
       </div>
@@ -388,10 +390,10 @@
       <div class="wrap">
         <h2>Simule o que a automação pode representar</h2>
         <p>Escolha o seu segmento, ajuste os números do seu negócio e veja uma estimativa de quanto um processo automatizado pode recuperar por mês.</p>
-        <div class="tabs" role="group" aria-label="Segmento">
-          <button type="button" data-seg="dentista" aria-pressed="true">Dentista / clínica</button>
-          <button type="button" data-seg="seguradora" aria-pressed="false">Seguradora / corretora</button>
-          <button type="button" data-seg="hospital" aria-pressed="false">Hospital</button>
+        <div class="combo">
+          <label for="sim-seg">Qual é o seu ramo de atividade?</label>
+          <input id="sim-seg" list="sim-segs" type="text" autocomplete="off" placeholder="Digite ou escolha o seu ramo (ex.: dentista, seguradora, hospital...)">
+          <datalist id="sim-segs"></datalist>
         </div>
         <div class="sim-grid">
           <div class="card sim-card"><div id="sim-campos"></div></div>
@@ -491,7 +493,7 @@
         <img src="assets/logo-leao.webp" alt="" width="62" height="60" loading="lazy">
         <span><b>DLS</b><small>De Leão Digital Solutions</small></span>
       </a>
-      <span class="slogan">Inovação. Tecnologia. Resultados.</span>
+      <span class="slogan">Menos planilha. Menos retrabalho. Mais controle.</span>
       <div class="social">
         <a href="https://www.linkedin.com/company/deleao-digital-solutions/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn da DLS"><svg class="ic"><use href="#i-in"/></svg></a>
         <a href="https://www.instagram.com/deleon.digitalsolution" target="_blank" rel="noopener noreferrer" aria-label="Instagram da DLS"><svg class="ic"><use href="#i-ig"/></svg></a>
@@ -504,17 +506,24 @@
   </footer>
 <script>
 (function(){
-var S={
-dentista:{proc:"Confirmação e remarcação automática de consultas pelo WhatsApp",desc:"Reduz as faltas e os horários vagos: o paciente confirma ou remarca por mensagem, e a agenda é reaproveitada.",campos:[["Consultas por mês",200,"n"],["Faltas atuais (%)",15,"p"],["Valor médio por consulta (R$)",200,"n"],["Redução esperada das faltas (%)",30,"p"]],calc:function(v){return v[0]*v[1]/100*v[3]/100*v[2]},formula:"consultas × faltas × redução esperada × valor médio"},
-seguradora:{proc:"Avisos automáticos de renovação e acompanhamento de cotações por WhatsApp",desc:"Nenhuma renovação esquecida: o cliente é avisado no prazo certo e a equipe vê o que ainda está pendente.",campos:[["Apólices a renovar por mês",150,"n"],["Taxa de renovação atual (%)",70,"p"],["Comissão média por apólice (R$)",300,"n"],["Melhoria esperada (pontos percentuais)",5,"n"]],calc:function(v){return v[0]*v[3]/100*v[2]},formula:"apólices a renovar × melhoria esperada × comissão média"},
-hospital:{proc:"Conferência automática de contas e guias antes do envio",desc:"Aponta divergências no faturamento antes que virem glosa, e separa só as exceções para revisão da equipe (sem dados de pacientes na simulação).",campos:[["Faturamento mensal conferido (R$)",500000,"n"],["Glosas atuais (% do faturamento)",5,"p"],["Redução esperada das glosas (%)",20,"p"]],calc:function(v){return v[0]*v[1]/100*v[2]/100},formula:"faturamento × glosas atuais × redução esperada"}
+var SEG=[{n:"Clínica odontológica (dentista)",m:"agenda",k:"dentista odontologia ortodontia"},{n:"Clínica médica",m:"agenda",k:"medico consultorio"},{n:"Clínica de estética",m:"agenda",k:"estetica harmonizacao"},{n:"Clínica de fisioterapia",m:"agenda",k:"fisio reabilitacao"},{n:"Psicologia e terapia",m:"agenda",k:"psicologo terapeuta"},{n:"Nutrição",m:"agenda",k:"nutricionista"},{n:"Clínica de imagem e laboratório",m:"conf",k:"exames laboratorio diagnostico"},{n:"Clínica veterinária",m:"agenda",k:"veterinario pet"},{n:"Pet shop e banho e tosa",m:"agenda",k:"petshop"},{n:"Hospital",m:"conf",k:"hospitalar glosa"},{n:"Farmácia e drogaria",m:"pedidos",k:"drogaria"},{n:"Plano de saúde",m:"renov",k:"operadora"},{n:"Seguradora",m:"renov",k:"seguro apolice"},{n:"Corretora de seguros",m:"renov",k:"corretor seguros apolice"},{n:"Contabilidade",m:"conf",k:"contador escritorio contabil"},{n:"Advocacia",m:"agenda",k:"advogado escritorio juridico"},{n:"Consultoria empresarial",m:"agenda",k:"consultor"},{n:"Imobiliária",m:"pedidos",k:"imoveis corretor aluguel"},{n:"Administradora de condomínios",m:"cobr",k:"condominio"},{n:"Construtora e incorporadora",m:"conf",k:"obra construcao"},{n:"Arquitetura e engenharia",m:"agenda",k:"arquiteto engenheiro projeto"},{n:"Escola",m:"cobr",k:"colegio ensino mensalidade"},{n:"Curso de idiomas",m:"cobr",k:"ingles espanhol"},{n:"Faculdade e ensino superior",m:"cobr",k:"universidade"},{n:"Cursos livres e treinamentos",m:"pedidos",k:"capacitacao"},{n:"Academia e estúdio de treino",m:"cobr",k:"fitness pilates crossfit"},{n:"Salão de beleza e barbearia",m:"agenda",k:"cabeleireiro barbeiro manicure"},{n:"Spa e bem-estar",m:"agenda",k:"massagem"},{n:"Restaurante e lanchonete",m:"pedidos",k:"bar delivery comida"},{n:"Buffet e eventos",m:"pedidos",k:"festa casamento"},{n:"Padaria e confeitaria",m:"pedidos",k:"doces bolo"},{n:"Supermercado e mercado",m:"pedidos",k:"mercearia"},{n:"Loja de varejo",m:"pedidos",k:"comercio loja"},{n:"Loja de roupas e calçados",m:"pedidos",k:"moda vestuario"},{n:"E-commerce e loja virtual",m:"pedidos",k:"ecommerce online"},{n:"Distribuidora e atacado",m:"conf",k:"atacadista distribuicao"},{n:"Indústria e fábrica",m:"conf",k:"manufatura industria"},{n:"Indústria de embalagens",m:"conf",k:"plastico embalagem"},{n:"Gráfica e comunicação visual",m:"pedidos",k:"grafica"},{n:"Transportadora e logística",m:"conf",k:"frete carga entrega"},{n:"Oficina mecânica",m:"agenda",k:"mecanica automotivo"},{n:"Concessionária e revenda de veículos",m:"pedidos",k:"carros automoveis"},{n:"Autopeças",m:"pedidos",k:"pecas"},{n:"Locadora de veículos e equipamentos",m:"renov",k:"locacao aluguel"},{n:"Agência de marketing e publicidade",m:"conf",k:"agencia propaganda"},{n:"Empresa de TI e software",m:"conf",k:"tecnologia sistemas"},{n:"Provedor de internet e telecom",m:"cobr",k:"telecom internet"},{n:"Hotel e pousada",m:"pedidos",k:"hospedagem turismo"},{n:"Agência de viagens e turismo",m:"pedidos",k:"viagens"},{n:"Agronegócio e cooperativa agrícola",m:"conf",k:"agro fazenda rural"},{n:"Energia e instalações elétricas",m:"agenda",k:"eletrica solar"},{n:"Segurança e portaria",m:"renov",k:"vigilancia"},{n:"Limpeza e facilities",m:"renov",k:"conservacao terceirizacao"},{n:"Recursos humanos e recrutamento",m:"pedidos",k:"rh vagas selecao"},{n:"Banco, cooperativa de crédito e fintech",m:"cobr",k:"financeira credito"},{n:"Empresa de cobrança e recuperação de crédito",m:"cobr",k:"cobranca"},{n:"Casa lotérica e serviços",m:"pedidos",k:"servicos"},{n:"Funerária e serviços funerários",m:"pedidos",k:"funeral"},{n:"Igreja, ONG e associação",m:"renov",k:"terceiro setor doacao"},{n:"Órgão público e prefeitura",m:"conf",k:"governo prefeitura"},{n:"Assistência técnica e manutenção",m:"agenda",k:"conserto reparo"},{n:"Estúdio de fotografia e audiovisual",m:"pedidos",k:"foto video"},{n:"Lavanderia",m:"pedidos",k:"tinturaria"},{n:"Móveis e decoração",m:"pedidos",k:"marcenaria"},{n:"Material de construção",m:"pedidos",k:"deposito"},{n:"Comércio exterior e importação",m:"conf",k:"importadora exportadora"},{n:"Cartório e serviços notariais",m:"agenda",k:"cartorio"},{n:"Despachante e documentação",m:"agenda",k:"documentos"}];
+var M={
+agenda:{proc:"Confirmação e remarcação automática de horários pelo WhatsApp",desc:"Reduz faltas e horários vagos: o cliente confirma ou remarca por mensagem e a agenda é reaproveitada.",campos:[["Atendimentos por mês",200],["Faltas atuais (%)",15],["Valor médio por atendimento (R$)",200],["Redução esperada das faltas (%)",30]],calc:function(v){return v[0]*v[1]/100*v[3]/100*v[2]},formula:"atendimentos × faltas × redução esperada × valor médio"},
+renov:{proc:"Avisos automáticos de renovação e acompanhamento de propostas",desc:"Nada vence sem aviso: o cliente é lembrado no prazo certo e a equipe vê o que ainda está pendente.",campos:[["Renovações ou recompras previstas por mês",150],["Taxa atual de renovação (%)",70],["Receita média por cliente (R$)",300],["Melhoria esperada (pontos percentuais)",5]],calc:function(v){return v[0]*v[3]/100*v[2]},formula:"renovações previstas × melhoria esperada × receita média por cliente"},
+conf:{proc:"Conferência automática de valores e documentos, apontando divergências antes que virem perda",desc:"Compara informações de sistemas diferentes e separa só as exceções para a equipe revisar.",campos:[["Valor mensal conferido (R$)",500000],["Perdas ou erros atuais (% do valor)",3],["Redução esperada (%)",20]],calc:function(v){return v[0]*v[1]/100*v[2]/100},formula:"valor conferido × perdas atuais × redução esperada"},
+pedidos:{proc:"Atendimento e pedidos por WhatsApp ligados ao seu sistema, sem contato perdido",desc:"Respostas rápidas e organizadas: quem pergunta fora do horário ou em horário cheio não fica sem retorno.",campos:[["Contatos por mês",300],["Sem resposta a tempo hoje (%)",20],["Taxa de fechamento (%)",25],["Ticket médio (R$)",400],["Recuperação esperada desses contatos (%)",30]],calc:function(v){return v[0]*v[1]/100*v[4]/100*v[2]/100*v[3]},formula:"contatos × sem resposta × recuperação × taxa de fechamento × ticket médio"},
+cobr:{proc:"Lembretes e cobrança automática de pagamentos em atraso",desc:"Avisos antes e depois do vencimento, com registro do que foi enviado e de quem já pagou.",campos:[["Valor faturado por mês (R$)",100000],["Atraso ou inadimplência atual (%)",8],["Redução esperada do atraso (%)",20]],calc:function(v){return v[0]*v[1]/100*v[2]/100},formula:"valor faturado × atraso atual × redução esperada"}
 };
-var seg="dentista",box=document.getElementById("sim-campos"),fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+M.geral={proc:"Conferência automática de rotinas manuais, apontando divergências e separando exceções",desc:"Ramo fora da lista: usamos um modelo geral de conferência. Na análise gratuita, a gente identifica o processo certo para o seu caso.",campos:M.conf.campos,calc:M.conf.calc,formula:M.conf.formula};
+function nz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+var box=document.getElementById("sim-campos"),inp=document.getElementById("sim-seg"),dl=document.getElementById("sim-segs"),cur=null,fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+SEG.forEach(function(s){var o=document.createElement("option");o.value=s.n;dl.appendChild(o)});
 function vals(){var r=[];box.querySelectorAll("input").forEach(function(i){var x=parseFloat(String(i.value).replace(",","."));r.push(isNaN(x)||x<0?0:x)});return r}
-function calc(){var s=S[seg],v=vals(),g=s.calc(v);document.getElementById("sim-res").textContent=fmt.format(g);document.getElementById("sim-ano").textContent="Em 12 meses, com as mesmas premissas: "+fmt.format(g*12);document.getElementById("sim-formula").textContent="Como é calculado: "+s.formula+"."}
-function draw(){var s=S[seg];box.innerHTML="";s.campos.forEach(function(c,k){var l=document.createElement("label");l.textContent=c[0];l.htmlFor="sim-"+k;var i=document.createElement("input");i.id="sim-"+k;i.type="number";i.min="0";i.step="any";i.inputMode="decimal";i.value=c[1];i.addEventListener("input",calc);box.appendChild(l);box.appendChild(i)});document.getElementById("sim-proc").textContent=s.proc;document.getElementById("sim-desc").textContent=s.desc;calc()}
-document.querySelectorAll(".sim .tabs button").forEach(function(b){b.addEventListener("click",function(){seg=b.dataset.seg;document.querySelectorAll(".sim .tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});draw()})});
-draw();
+function calc(){if(!cur)return;var g=cur.calc(vals());document.getElementById("sim-res").textContent=fmt.format(g);document.getElementById("sim-ano").textContent="Em 12 meses, com as mesmas premissas: "+fmt.format(g*12);document.getElementById("sim-formula").textContent="Como é calculado: "+cur.formula+"."}
+function draw(m){cur=m;box.innerHTML="";if(!m){box.innerHTML='<p class="small">Os campos do seu ramo aparecem aqui. Você pode ajustar cada número.</p>';document.getElementById("sim-proc").textContent="Escolha o seu ramo para ver um exemplo";document.getElementById("sim-desc").textContent="Digite ou selecione acima. A simulação usa o modelo de automação mais comum do seu tipo de negócio.";document.getElementById("sim-res").textContent="R$ 0";document.getElementById("sim-ano").textContent="";document.getElementById("sim-formula").textContent="";return}m.campos.forEach(function(c,k){var l=document.createElement("label");l.textContent=c[0];l.htmlFor="sim-"+k;var i=document.createElement("input");i.id="sim-"+k;i.type="number";i.min="0";i.step="any";i.inputMode="decimal";i.value=c[1];i.addEventListener("input",calc);box.appendChild(l);box.appendChild(i)});document.getElementById("sim-proc").textContent=m.proc;document.getElementById("sim-desc").textContent=m.desc;calc()}
+function find(q){var n=nz(q);if(n.length<2)return null;var e=SEG.filter(function(s){return nz(s.n)===n})[0];if(e)return M[e.m];var p=SEG.filter(function(s){return nz(s.n+" "+s.k).indexOf(n)>-1})[0];return p?M[p.m]:M.geral}
+inp.addEventListener("input",function(){draw(find(inp.value))});
+draw(null);
 })();
 </script>
 </body>
