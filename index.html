@@ -157,7 +157,7 @@
     .about { position: relative; overflow: hidden; }
     .about::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 300px; background: url(assets/hero-leao.webp) 20% 50% / cover; opacity: .16; pointer-events: none;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000); }
-    .about .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.25fr 250px 1fr; align-items: center; gap: 30px; }
+    .about .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 30px; }
     .about h2 { font-size: 1.45rem; }
     .about h2 + p { margin-top: 2px; color: #e6eeff; }
     .sectors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; list-style: none; margin: 18px 0 0; padding: 0; text-align: center; font-size: .82rem; font-weight: 600; line-height: 1.2; }
@@ -233,6 +233,22 @@
       html { scroll-behavior: auto; }
       * { transition: none !important; animation: none !important; }
     }
+  
+    .sim { padding: 44px 0; }
+    .sim .tabs { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
+    .sim .tabs button { font:inherit; color:var(--text); background:rgba(8,26,62,.9); border:1px solid var(--line); border-radius:10px; padding:10px 16px; cursor:pointer; }
+    .sim .tabs button[aria-pressed="true"] { background:var(--blue); border-color:var(--cyan); font-weight:700; }
+    .sim .tabs button:focus-visible, .sim input:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+    .sim-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .sim-card { padding:22px; }
+    .sim label { display:block; margin:10px 0 4px; color:var(--muted); font-size:.92rem; }
+    .sim input { width:100%; font:inherit; color:var(--text); background:#030a1c; border:1px solid var(--line); border-radius:8px; padding:9px 10px; }
+    .sim .res { font-size:2.2rem; font-weight:800; color:var(--green); line-height:1.1; margin:6px 0; }
+    .sim .proc { color:var(--cyan); font-weight:700; }
+    .sim .small { font-size:.82rem; color:var(--muted); margin:6px 0; }
+    .sim .btn { margin-top:14px; }
+    .sim .warn { margin-top:14px; border:1px solid rgba(255,194,122,.5); color:var(--warn); border-radius:8px; padding:10px 12px; font-size:.84rem; }
+    @media (max-width: 760px) { .sim-grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -363,12 +379,37 @@
             <li><svg class="ic"><use href="#i-check"/></svg>Exceções separadas para revisão</li>
             <li><svg class="ic"><use href="#i-check"/></svg>Revisão humana preservada</li>
           </ul>
-          <a class="btn btn-line" href="#video">Ver demonstração <svg class="ic" style="font-size:1.1rem;stroke-width:2.2"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-line" href="#simulacao">Ver demonstração <svg class="ic" style="font-size:1.1rem;stroke-width:2.2"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </section>
 
-    <section class="video-band" id="video">
+        <section class="sim" id="simulacao">
+      <div class="wrap">
+        <h2>Simule o que a automação pode representar</h2>
+        <p>Escolha o seu segmento, ajuste os números do seu negócio e veja uma estimativa de quanto um processo automatizado pode recuperar por mês.</p>
+        <div class="tabs" role="group" aria-label="Segmento">
+          <button type="button" data-seg="dentista" aria-pressed="true">Dentista / clínica</button>
+          <button type="button" data-seg="seguradora" aria-pressed="false">Seguradora / corretora</button>
+          <button type="button" data-seg="hospital" aria-pressed="false">Hospital</button>
+        </div>
+        <div class="sim-grid">
+          <div class="card sim-card"><div id="sim-campos"></div></div>
+          <div class="card sim-card">
+            <div class="proc" id="sim-proc"></div>
+            <p class="small" id="sim-desc"></p>
+            <div>Estimativa de ganho por mês</div>
+            <div class="res" id="sim-res">R$ 0</div>
+            <p class="small" id="sim-ano"></p>
+            <p class="small" id="sim-formula"></p>
+            <a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Fiz%20a%20simula%C3%A7%C3%A3o%20no%20site%20e%20quero%20uma%20an%C3%A1lise%20gratuita%20do%20meu%20caso." target="_blank" rel="noopener noreferrer">Quero uma análise gratuita do meu caso</a>
+            <div class="warn">Simulação ilustrativa com premissas que você pode editar. Não é promessa de resultado nem dado de cliente: o ganho real só é definido depois da análise do seu processo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<section class="video-band" id="video">
       <div class="wrap video-row">
         <div class="card video-frame">
           <video id="filme" controls preload="metadata" playsinline poster="capa.png" aria-label="Vídeo de apresentação da De Leão Digital Solutions">
@@ -418,11 +459,7 @@
             <li><svg class="ic"><use href="#i-building"/></svg>Outras PMEs</li>
           </ul>
         </div>
-        <figure class="founder">
-          <img src="fundador.jpg" alt="Deleon Mackdonald, fundador da De Leão Digital Solutions" width="360" height="360" loading="lazy">
-          <figcaption>Deleon Mackdonald, fundador</figcaption>
-        </figure>
-        <div class="about-text">
+                <div class="about-text">
           <span class="eyebrow">Quem está por trás</span>
           <h2>Sobre a DLS</h2>
           <p>A De Leão Digital Solutions é conduzida por Deleon Mackdonald, fundador com mais de 20 anos de experiência em desenvolvimento de sistemas. A DLS é uma empresa nova; por isso, não apresentamos clientes, depoimentos ou cases que ainda não temos. Preferimos começar com uma conversa transparente sobre o seu processo.</p>
@@ -465,5 +502,20 @@
     </div>
     <p class="wrap legal">© 2026 De Leão Digital Solutions, marca de Two Brothers Desenvolvimento e Informática LTDA, CNPJ 10.550.385/0001-14, São Paulo/SP. Atendimento de segunda a sexta, das 9h às 18h. WhatsApp <a href="https://wa.me/5511958007085" target="_blank" rel="noopener noreferrer">(11) 95800-7085</a> | <a href="mailto:deleondesenvolvimento@gmail.com">deleondesenvolvimento@gmail.com</a> | <a href="#privacidade">Privacidade</a></p>
   </footer>
+<script>
+(function(){
+var S={
+dentista:{proc:"Confirmação e remarcação automática de consultas pelo WhatsApp",desc:"Reduz as faltas e os horários vagos: o paciente confirma ou remarca por mensagem, e a agenda é reaproveitada.",campos:[["Consultas por mês",200,"n"],["Faltas atuais (%)",15,"p"],["Valor médio por consulta (R$)",200,"n"],["Redução esperada das faltas (%)",30,"p"]],calc:function(v){return v[0]*v[1]/100*v[3]/100*v[2]},formula:"consultas × faltas × redução esperada × valor médio"},
+seguradora:{proc:"Avisos automáticos de renovação e acompanhamento de cotações por WhatsApp",desc:"Nenhuma renovação esquecida: o cliente é avisado no prazo certo e a equipe vê o que ainda está pendente.",campos:[["Apólices a renovar por mês",150,"n"],["Taxa de renovação atual (%)",70,"p"],["Comissão média por apólice (R$)",300,"n"],["Melhoria esperada (pontos percentuais)",5,"n"]],calc:function(v){return v[0]*v[3]/100*v[2]},formula:"apólices a renovar × melhoria esperada × comissão média"},
+hospital:{proc:"Conferência automática de contas e guias antes do envio",desc:"Aponta divergências no faturamento antes que virem glosa, e separa só as exceções para revisão da equipe (sem dados de pacientes na simulação).",campos:[["Faturamento mensal conferido (R$)",500000,"n"],["Glosas atuais (% do faturamento)",5,"p"],["Redução esperada das glosas (%)",20,"p"]],calc:function(v){return v[0]*v[1]/100*v[2]/100},formula:"faturamento × glosas atuais × redução esperada"}
+};
+var seg="dentista",box=document.getElementById("sim-campos"),fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+function vals(){var r=[];box.querySelectorAll("input").forEach(function(i){var x=parseFloat(String(i.value).replace(",","."));r.push(isNaN(x)||x<0?0:x)});return r}
+function calc(){var s=S[seg],v=vals(),g=s.calc(v);document.getElementById("sim-res").textContent=fmt.format(g);document.getElementById("sim-ano").textContent="Em 12 meses, com as mesmas premissas: "+fmt.format(g*12);document.getElementById("sim-formula").textContent="Como é calculado: "+s.formula+"."}
+function draw(){var s=S[seg];box.innerHTML="";s.campos.forEach(function(c,k){var l=document.createElement("label");l.textContent=c[0];l.htmlFor="sim-"+k;var i=document.createElement("input");i.id="sim-"+k;i.type="number";i.min="0";i.step="any";i.inputMode="decimal";i.value=c[1];i.addEventListener("input",calc);box.appendChild(l);box.appendChild(i)});document.getElementById("sim-proc").textContent=s.proc;document.getElementById("sim-desc").textContent=s.desc;calc()}
+document.querySelectorAll(".sim .tabs button").forEach(function(b){b.addEventListener("click",function(){seg=b.dataset.seg;document.querySelectorAll(".sim .tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});draw()})});
+draw();
+})();
+</script>
 </body>
 </html>
