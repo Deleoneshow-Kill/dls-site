@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030a1c">
+  <title>De Leão Digital Solutions | Tecnologia, automação e IA para empresas</title>
+  <meta name="description" content="Integrações entre sistemas, automação de processos, sistemas sob medida e inteligência artificial aplicada à operação de empresas. Análise inicial gratuita.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="De Leão Digital Solutions">
+  <meta property="og:description" content="Tecnologia que impulsiona seu negócio: integração de sistemas, automação e IA.">
+  <meta property="og:image" content="https://deleoneshow-kill.github.io/dls-site/capa.png">
+  <meta property="og:url" content="https://deleoneshow-kill.github.io/dls-site/">
+  <link rel="icon" href="logo.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #030a1c;
+      --panel: #06122b;
+      --line: rgba(64, 150, 255, .42);
+      --text: #ffffff;
+      --muted: #c3d0e8;
+      --cyan: #35c4ff;
+      --blue: #1f7dff;
+      --green: #36e06a;
+      --warn: #ffc27a;
+      --glow: 0 0 18px rgba(40, 140, 255, .35), inset 0 0 22px rgba(30, 110, 255, .12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 60% 22rem at 100% 44%, rgba(25, 100, 255, .2), transparent),
+        radial-gradient(ellipse 50% 24rem at 0% 70%, rgba(25, 100, 255, .14), transparent),
+        var(--bg);
+      font: 16px/1.5 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    img, video, svg { max-width: 100%; }
+    h1, h2, h3, p { margin: 0; }
+    .wrap { width: min(1200px, calc(100% - 40px)); margin-inline: auto; }
+    .cy { color: var(--cyan); text-shadow: 0 0 18px rgba(53, 196, 255, .45); }
+    .ic { width: 1em; height: 1em; display: block; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .skip { position: absolute; top: -60px; left: 12px; z-index: 99; padding: 10px 14px; color: #03101f; background: var(--cyan); border-radius: 8px; font-weight: 700; }
+    .skip:focus { top: 10px; }
+    a:focus-visible, button:focus-visible, summary:focus-visible, video:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    /* botões */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 46px; padding: 0 20px; border-radius: 9px; font: inherit; font-size: .95rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn .ic { font-size: 1.5rem; }
+    .btn-green { color: #fff; background: linear-gradient(180deg, #0e8328, #0a6a1f); border: 1.5px solid #4dff7f; box-shadow: 0 0 18px rgba(54, 224, 106, .55), inset 0 0 12px rgba(120, 255, 160, .25); }
+    .btn-line { color: #fff; background: rgba(6, 18, 43, .7); border: 1.5px solid var(--cyan); box-shadow: var(--glow); }
+
+    /* topo */
+    .top { border-bottom: 1px solid rgba(64, 150, 255, .3); box-shadow: 0 1px 18px rgba(30, 120, 255, .25); }
+    .top .wrap { display: flex; align-items: center; gap: 18px 28px; flex-wrap: wrap; padding: 12px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand img { width: 74px; height: 72px; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+    .brand b { display: block; font-size: 2.5rem; font-weight: 800; line-height: .95; letter-spacing: .06em; font-stretch: expanded; background: linear-gradient(180deg, #fff, #9fb4d6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .brand small { display: block; margin-top: 4px; font-size: .86rem; color: #fff; }
+    .nav { display: flex; gap: 6px; margin-inline: auto; }
+    .nav a { padding: 8px 16px; border: 1px solid transparent; border-radius: 7px; font-size: .88rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .nav a:hover { color: var(--cyan); }
+    .nav a[aria-current] { background: linear-gradient(180deg, #1d6fe0, #0f4bb0); border-color: #58a8ff; box-shadow: 0 0 16px rgba(40, 130, 255, .6); }
+
+    /* hero */
+    .hero { position: relative; overflow: hidden; border-bottom: 1px solid rgba(80, 170, 255, .55); box-shadow: 0 6px 40px rgba(30, 120, 255, .35);
+      background:
+        radial-gradient(circle 15rem at 82% 42%, rgba(40, 140, 255, .32), transparent 70%),
+        radial-gradient(ellipse 90% 9rem at 50% 108%, rgba(40, 150, 255, .5), transparent 70%),
+        linear-gradient(180deg, #030a1c, #041230); }
+    .hero::before { content: ""; position: absolute; inset: 0; opacity: .35; pointer-events: none;
+      background-image: radial-gradient(rgba(140, 200, 255, .8) 1px, transparent 1.4px); background-size: 46px 46px;
+      -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%); }
+    .hero-art { position: absolute; top: 0; bottom: 0; left: 41%; width: 41%; height: 100%; object-fit: cover; object-position: 30% 50%;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 58%, transparent 97%); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 58%, transparent 97%); }
+    .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 45%) 1fr 210px; align-items: center; min-height: 440px; padding: 44px 0 52px; }
+    .hero h1 { font-size: clamp(2.2rem, 4.1vw, 3.1rem); line-height: 1.12; letter-spacing: -.015em; }
+    .hero p { margin: 22px 0 28px; max-width: 30rem; font-size: 1.14rem; line-height: 1.45; color: #eaf1ff; }
+    .chips { grid-column: 3; display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+    .chips li { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: rgba(5, 18, 46, .78); box-shadow: var(--glow); font-size: .78rem; line-height: 1.25; color: #dbe6fb; }
+    .chips .ic { font-size: 2.1rem; color: var(--cyan); filter: drop-shadow(0 0 6px rgba(53, 196, 255, .7)); }
+    .chips b { display: block; font-size: .9rem; color: #fff; }
+
+    /* seções */
+    section { padding: 26px 0; }
+    .title { text-align: center; margin-bottom: 18px; }
+    .title h2 { display: flex; align-items: center; justify-content: center; gap: 22px; font-size: clamp(1.6rem, 3vw, 2rem); color: var(--cyan); text-shadow: 0 0 20px rgba(53, 196, 255, .55); }
+    .title h2::before, .title h2::after { content: ""; width: min(110px, 14vw); height: 1.5px; background: linear-gradient(90deg, transparent, var(--cyan)); box-shadow: 0 0 10px var(--cyan); }
+    .title h2::after { transform: scaleX(-1); }
+    .title p { margin-top: 4px; color: #e6eeff; }
+    .card { border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(180deg, rgba(8, 26, 62, .9), rgba(4, 13, 34, .92)); box-shadow: var(--glow); }
+
+    .sol { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; list-style: none; margin: 0; padding: 0; }
+    .sol li { padding: 18px 10px 16px; text-align: center; }
+    .sol .ic { margin: 0 auto 10px; font-size: 3.4rem; color: var(--cyan); stroke-width: 1.3; filter: drop-shadow(0 0 8px rgba(53, 196, 255, .75)); }
+    .sol .wa { color: var(--green); filter: drop-shadow(0 0 8px rgba(54, 224, 106, .75)); }
+    .sol h3 { font-size: 1.02rem; line-height: 1.22; min-height: 2.5em; display: grid; place-items: center; }
+    .sol p { margin-top: 8px; font-size: .82rem; line-height: 1.4; color: var(--muted); }
+
+    .split { display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 44px; }
+    .split h2 { font-size: clamp(1.6rem, 3vw, 2rem); line-height: 1.15; }
+    .split p { margin-top: 10px; font-size: 1.08rem; line-height: 1.4; color: #eaf1ff; max-width: 27rem; }
+    .checks { list-style: none; margin: 16px 0 22px; padding: 0; display: grid; gap: 7px; }
+    .checks li { display: flex; align-items: center; gap: 12px; font-size: .98rem; }
+    .checks .ic { padding: 3px; font-size: 1.25rem; stroke-width: 3; color: #fff; background: #17a83f; border-radius: 5px; box-shadow: 0 0 10px rgba(54, 224, 106, .6); }
+    .checks.blue .ic { background: #1c6fe6; box-shadow: 0 0 10px rgba(40, 130, 255, .7); }
+
+    /* painel de exemplo */
+    .dash { padding: 16px 20px 14px; border-width: 1.5px; border-color: rgba(90, 170, 255, .7); box-shadow: 0 0 30px rgba(40, 130, 255, .45), inset 0 0 26px rgba(30, 110, 255, .14); }
+    .dash-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .dash-head h3 { font-size: 1.15rem; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid rgba(54, 224, 106, .6); border-radius: 6px; background: rgba(14, 90, 40, .45); font-size: .74rem; font-weight: 700; }
+    .tag .ic { color: var(--green); stroke-width: 3; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 8px; }
+    .stats div { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid rgba(64, 150, 255, .35); border-radius: 8px; background: rgba(8, 24, 56, .8); font-size: .72rem; line-height: 1.2; color: var(--muted); }
+    .stats b { display: block; font-size: 1.45rem; color: #fff; }
+    .stats .ic { font-size: 2rem; color: var(--cyan); }
+    .stats .ok .ic { color: var(--green); }
+    .stats .rev .ic { color: var(--warn); }
+    .chart { display: block; width: 100%; height: 108px; }
+    .tbl-wrap { overflow-x: auto; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: .78rem; white-space: nowrap; }
+    .tbl th { padding: 6px 8px; text-align: left; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: #a9bbdc; border-bottom: 1px solid rgba(64, 150, 255, .3); }
+    .tbl td { padding: 6px 8px; color: #e1e9f8; border-bottom: 1px solid rgba(64, 150, 255, .14); }
+    .tbl .good { color: var(--green); font-weight: 700; }
+    .tbl .warn { color: var(--warn); font-weight: 700; }
+    .selo { margin-top: 10px; padding: 8px 12px; border: 1px solid rgba(255, 194, 122, .5); border-radius: 8px; background: rgba(255, 170, 80, .08); font-size: .8rem; color: #ffe2bd; }
+
+    /* vídeo */
+    .video-band { border-top: 1px solid rgba(64, 150, 255, .35); }
+    .video-row { display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 44px; }
+    .video-frame { padding: 0; overflow: hidden; border-width: 1.5px; border-color: rgba(90, 170, 255, .7); }
+    .video-frame video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #010409; }
+    .video-text { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 14px 18px; }
+    .video-text h2, .video-text > p { grid-column: 1 / -1; }
+    .video-text .checks { margin-bottom: 0; }
+
+    /* passos */
+    .steps-band { border-bottom: 1px solid rgba(64, 150, 255, .35); }
+    .steps { display: flex; align-items: center; justify-content: center; gap: 22px 40px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+    .steps li { display: flex; align-items: center; gap: 22px; font-size: 1rem; font-weight: 600; line-height: 1.25; }
+    .steps .n { width: 46px; height: 46px; display: grid; place-items: center; flex: 0 0 auto; border: 2px solid var(--cyan); border-radius: 50%; font-size: 1.3rem; font-weight: 700; color: var(--cyan); box-shadow: 0 0 14px rgba(53, 196, 255, .7), inset 0 0 10px rgba(53, 196, 255, .35); }
+    .steps .arr { font-size: 1.9rem; color: var(--cyan); }
+    .note { margin-top: 14px; text-align: center; font-size: .88rem; color: var(--muted); }
+
+    /* setores + sobre */
+    .about { position: relative; overflow: hidden; }
+    .about::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 300px; background: url(assets/hero-leao.webp) 20% 50% / cover; opacity: .16; pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000); }
+    .about .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 30px; }
+    .about h2 { font-size: 1.45rem; }
+    .about h2 + p { margin-top: 2px; color: #e6eeff; }
+    .sectors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; list-style: none; margin: 18px 0 0; padding: 0; text-align: center; font-size: .82rem; font-weight: 600; line-height: 1.2; }
+    .sectors .ic { margin: 0 auto 8px; font-size: 2.5rem; color: var(--cyan); stroke-width: 1.4; filter: drop-shadow(0 0 6px rgba(53, 196, 255, .7)); }
+    .founder { margin: 0; text-align: center; font-size: .8rem; color: var(--muted); }
+    .founder img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 1.5px solid rgba(90, 170, 255, .7); border-radius: 12px; box-shadow: 0 0 26px rgba(40, 130, 255, .5); margin-bottom: 8px; }
+    .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+    .about-text p { margin-top: 8px; font-size: .9rem; line-height: 1.45; color: #e6eeff; }
+    .about-text .contact { display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 600; }
+    .about-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+    .sign { font: italic 1.9rem "Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive; color: var(--cyan); text-shadow: 0 0 14px rgba(53, 196, 255, .6); transform: rotate(-6deg); }
+    .btn-sm { min-height: 38px; padding: 0 14px; font-size: .8rem; }
+
+    .privacy { padding: 8px 0 22px; }
+    .privacy details { border: 1px solid rgba(64, 150, 255, .28); border-radius: 10px; background: rgba(6, 18, 43, .6); }
+    .privacy summary { padding: 12px 16px; font-size: .88rem; font-weight: 700; cursor: pointer; }
+    .privacy p { padding: 0 16px 14px; font-size: .82rem; color: var(--muted); }
+
+    footer { border-top: 1px solid rgba(80, 170, 255, .55); box-shadow: 0 -4px 30px rgba(30, 120, 255, .3); background: #020817; }
+    .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 14px 0 8px; }
+    .foot .brand img { width: 62px; height: 60px; }
+    .foot .brand b { font-size: 2rem; }
+    .foot .brand small { font-size: .72rem; }
+    .slogan { font-size: 1.05rem; font-weight: 700; color: var(--cyan); }
+    .social { display: flex; gap: 8px; }
+    .social a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; font-size: 1.7rem; }
+    .social a:hover { color: var(--cyan); }
+    .legal { padding: 6px 0 18px; text-align: center; font-size: .76rem; color: #b4c2dc; }
+    .legal a { white-space: nowrap; }
+
+    @media (max-width: 1020px) {
+      .sol { grid-template-columns: repeat(3, 1fr); }
+      .split, .video-row { grid-template-columns: 1fr; gap: 22px; }
+      .about .wrap { grid-template-columns: 1fr 220px; }
+      .about .wrap > :first-child { grid-column: 1 / -1; }
+      .about-text { grid-row: 2; grid-column: 1; }
+      .hero .wrap { grid-template-columns: minmax(0, 46%) 1fr 190px; }
+    }
+    @media (max-width: 760px) {
+      .top .wrap { justify-content: space-between; gap: 8px 10px; }
+      .brand img { width: 54px; height: 52px; }
+      .brand b { font-size: 1.8rem; }
+      .brand small { font-size: .68rem; }
+      .top .btn { min-height: 44px; padding: 0 12px; font-size: .84rem; }
+      .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; }
+      .nav { justify-content: space-between; gap: 0; }
+      .nav a { padding: 10px 8px; font-size: .84rem; }
+      .tbl th, .tbl td { padding: 6px 5px; }
+      .hero .wrap { display: block; min-height: 0; padding: 30px 0 26px; }
+      .hero-art { position: relative; left: auto; width: 100%; height: auto; aspect-ratio: 384 / 300; margin-top: -8px; }
+      .hero p { font-size: 1.02rem; }
+      .hero .btn { width: 100%; }
+      .hero { display: flex; flex-direction: column; }
+      .hero .wrap { order: 1; }
+      .hero-art { order: 2; }
+      .chips { grid-template-columns: 1fr 1fr; margin-top: 22px; }
+      .chips li { gap: 9px; padding: 8px 9px; }
+      .chips .ic { font-size: 1.7rem; }
+      .sol { grid-template-columns: 1fr 1fr; }
+      .stats { gap: 6px; }
+      .stats div { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; }
+      .dash { padding: 14px 12px; }
+      .video-text { grid-template-columns: 1fr; }
+      .steps { flex-direction: column; align-items: flex-start; width: fit-content; margin-inline: auto; }
+      .steps .arr { display: none; }
+      .about .wrap { grid-template-columns: 1fr; }
+      .about-text { grid-row: auto; }
+      .founder { max-width: 240px; margin-inline: auto; }
+      .sectors { grid-template-columns: repeat(3, 1fr); gap: 18px 8px; }
+      .foot { flex-direction: column; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  
+    .sim { padding: 44px 0; }
+    .sim .combo { margin:18px 0; max-width:620px; }
+    .sim .combo label { color:var(--text); font-weight:600; }
+    .sim .tabs { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
+    .sim .tabs button { font:inherit; color:var(--text); background:rgba(8,26,62,.9); border:1px solid var(--line); border-radius:10px; padding:10px 16px; cursor:pointer; }
+    .sim .tabs button[aria-pressed="true"] { background:var(--blue); border-color:var(--cyan); font-weight:700; }
+    .sim .tabs button:focus-visible, .sim input:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+    .sim-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .sim-card { padding:22px; }
+    .sim label { display:block; margin:10px 0 4px; color:var(--muted); font-size:.92rem; }
+    .sim input { width:100%; font:inherit; color:var(--text); background:#030a1c; border:1px solid var(--line); border-radius:8px; padding:9px 10px; }
+    .sim .res { font-size:2.2rem; font-weight:800; color:var(--green); line-height:1.1; margin:6px 0; }
+    .sim .proc { color:var(--cyan); font-weight:700; }
+    .sim .small { font-size:.82rem; color:var(--muted); margin:6px 0; }
+    .sim .btn { margin-top:14px; }
+    .sim .warn { margin-top:14px; border:1px solid rgba(255,194,122,.5); color:var(--warn); border-radius:8px; padding:10px 12px; font-size:.84rem; }
+    @media (max-width: 760px) { .sim-grid { grid-template-columns:1fr; } }
+  
+    .zap { padding:44px 0; }
+    .zap-grid { display:grid; grid-template-columns:1fr 340px; gap:30px; align-items:center; }
+    .phone { border:1px solid var(--line); border-radius:26px; background:#06122b; box-shadow:var(--glow); padding:14px; }
+    .phone-top { display:flex; justify-content:space-between; align-items:center; font-size:.8rem; color:var(--muted); padding:2px 6px 10px; }
+    .phone-top b { color:var(--text); }
+    .chat { min-height:300px; display:flex; flex-direction:column; gap:8px; }
+    .msg { max-width:86%; padding:8px 11px; border-radius:12px; font-size:.86rem; line-height:1.35; animation: pop .35s ease both; }
+    .msg.cli { background:#142b4d; align-self:flex-start; border-top-left-radius:3px; }
+    .msg.ia { background:#0f5a3b; align-self:flex-end; border-top-right-radius:3px; }
+    .msg.sys { align-self:center; background:transparent; border:1px dashed rgba(255,194,122,.5); color:var(--warn); font-size:.78rem; text-align:center; }
+    @keyframes pop { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) { .msg { animation:none; } }
+    .zap ul { padding-left:20px; color:var(--muted); }
+    @media (max-width: 860px) { .zap-grid { grid-template-columns:1fr; } .phone { max-width:380px; } }
+  
+    .ev { padding:44px 0; }
+    .ev-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:18px 0 6px; }
+    .ev-node { border:1px solid var(--line); border-radius:10px; padding:8px 14px; background:rgba(8,26,62,.9); font-weight:700; }
+    .ev-node.you { border-color:var(--green); color:var(--green); }
+    .ev-arrow { color:var(--cyan); }
+    .ev-tabs { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 18px; }
+    .ev-tabs button { font:inherit; color:var(--text); background:rgba(8,26,62,.9); border:1px solid var(--line); border-radius:10px; padding:9px 16px; cursor:pointer; }
+    .ev-tabs button[aria-pressed="true"] { background:var(--blue); border-color:var(--cyan); font-weight:700; }
+    .ev button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+    .ev-agents { color:var(--muted); font-size:.9rem; margin:0 0 12px; }
+    .kb { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .kb-col { border:1px solid var(--line); border-radius:10px; background:rgba(4,13,34,.9); padding:10px; min-height:210px; }
+    .kb-col h3 { margin:0 0 8px; font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; color:var(--cyan); }
+    .kb-col.appr { border-color:rgba(255,194,122,.6); }
+    .kb-col.appr h3 { color:var(--warn); }
+    .kb-col.done h3 { color:var(--green); }
+    .kb-card { border:1px solid var(--line); border-radius:8px; background:#0a1f45; padding:8px 10px; margin-bottom:8px; font-size:.84rem; animation: pop .35s ease both; }
+    .kb-card small { display:block; color:var(--muted); margin-top:2px; }
+    .kb-card button { margin-top:6px; font:inherit; font-size:.8rem; font-weight:700; color:#031; background:var(--green); border:0; border-radius:6px; padding:5px 10px; cursor:pointer; }
+    .ev-note { margin-top:14px; font-size:.84rem; color:var(--warn); border:1px solid rgba(255,194,122,.5); border-radius:8px; padding:10px 12px; }
+    @media (max-width: 900px) { .kb { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 520px) { .kb { grid-template-columns:1fr; } .kb-col { min-height:0; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M20.5 11.7a8.4 8.4 0 0 1-12.4 7.4L3 20l1-4.8a8.4 8.4 0 1 1 16.5-3.5Z"/><path d="M8.7 8.2c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.8 1.8c.1.3.1.5-.1.7l-.6.7c-.2.2-.2.4 0 .7.6 1 1.5 1.8 2.6 2.3.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.7-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.2-.8 1.6-.5.4-1.2.6-2 .4-1-.2-2.3-.8-3.7-2-1.2-1-2.1-2.3-2.5-3.3-.4-1-.1-2.1.4-2.9Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z" fill="currentColor"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l2.8 2.8m8.4 8.4L19 19M19 5l-2.8 2.8M7.800 16.2 5 19"/><circle cx="12" cy="12" r="9"/></symbol>
+    <symbol id="i-integ" viewBox="0 0 24 24"><rect x="3" y="13" width="7" height="7" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/><rect x="8.500" y="3" width="7" height="7" rx="1"/><path d="M10 16.500h4M6.500 13v-1.500h11V13M12 10v1.500"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M8 11l2 2 4-4"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500"/><path d="M12 20v-8m-3 3 3-3 3 3"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500l1.600 2.700 3-.8.8 3 2.700 1.600-1.500 3 1.500 3-2.700 1.600-.8 3-3-.8-1.600 2.700-1.600-2.700-3 .8-.8-3L3.900 15l1.500-3-1.500-3 2.700-1.600.8-3 3 .8Z"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 4.500v15M12 6a3 3 0 0 0-5.500-1.500A3 3 0 0 0 4 8.500 3.200 3.200 0 0 0 3.500 13 3 3 0 0 0 6 17.500a3 3 0 0 0 6 .5M12 6a3 3 0 0 1 5.500-1.500A3 3 0 0 1 20 8.500a3.200 3.200 0 0 1 .5 4.500 3 3 0 0 1-2.500 4.500 3 3 0 0 1-6 .5"/><path d="M12 9.500H9m0 0V8m3 6h3m0 0v1.500M7 12.500h2m6-2h2"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 20h18M5.500 20v-6m4.500 6V10m4.500 10v-8m4.500 8V6M4 9l5-4 4 3 6-5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-okc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.500 3 3 5-6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10h5v11M10 21V4h6v17M16 21v-9h3v9M12.500 7.500h1M12.500 11h1M12.500 14.500h1M7 13.500h1M7 17h1"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 8h7M8.500 12h7M8.500 16h3"/><circle cx="16" cy="17" r="2.500"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6l8-3Z"/><path d="M7.500 12h2.500l1.500-3 2 5 1-2h2"/></symbol>
+    <symbol id="i-boxes" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="14" width="6" height="6" rx="1"/><rect x="15" y="14" width="6" height="6" rx="1"/><path d="M12 8v3M6 14v-3h12v3"/></symbol>
+    <symbol id="i-clinic" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6l8-3Z"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 20v-5h6v5"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M5 9.500V20M5 5v.5M10 20V9.500m0 5c0-3 1.500-5 4.500-5S19 11 19 14v6" stroke-width="2.600"/></symbol>
+    <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke-width="2"/><path d="M17.200 6.800v.1" stroke-width="2.400"/></symbol>
+    <symbol id="i-fb" viewBox="0 0 24 24"><path d="M14.500 21v-8h3l.5-3.500h-3.500V7.500c0-1 .5-2 2-2H18V2.500c-.5-.1-1.500-.2-2.500-.2-2.700 0-4.500 1.600-4.500 4.700v2.500H8V13h3v8" stroke-width="2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" stroke-width="2"/><path d="m4 7 8 6 8-6" stroke-width="2"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#inicio" aria-label="DLS - De Leão Digital Solutions, início">
+        <img src="assets/logo-leao.webp" alt="" width="74" height="72">
+        <span><b>DLS</b><small>De Leão Digital Solutions</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#inicio" aria-current="page">Início</a>
+        <a href="#solucoes">Soluções</a>
+        <a href="#servicos">Serviços</a>
+        <a href="#sobre">Sobre Nós</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20De%20Le%C3%A3o%20Digital%20Solutions%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-wa"/></svg>Fale Conosco</a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <div class="hero" id="inicio">
+      <img class="hero-art" src="assets/hero-leao.webp" alt="Ilustração de um leão azul holográfico sobre uma cidade iluminada" width="960" height="825">
+      <div class="wrap">
+        <div>
+          <h1>Tecnologia que impulsiona <span class="cy">seu negócio</span></h1>
+          <p>Soluções em Inteligência Artificial, automação e integração de sistemas para empresas que buscam inovação, eficiência e crescimento.</p>
+          <a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20De%20Le%C3%A3o%20Digital%20Solutions%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-wa"/></svg>Solicite uma Análise Gratuita <svg class="ic" style="font-size:1.1rem;stroke-width:2.2"><use href="#i-arrow"/></svg></a>
+        </div>
+        <ul class="chips" aria-label="Áreas de atuação">
+          <li><svg class="ic"><use href="#i-ai"/></svg><span><b>IA</b>Inteligência Artificial</span></li>
+          <li><svg class="ic"><use href="#i-integ"/></svg><span><b>Integrações</b>entre Sistemas</span></li>
+          <li><svg class="ic"><use href="#i-sliders"/></svg><span><b>Automação</b>de Processos</span></li>
+          <li><svg class="ic"><use href="#i-search"/></svg><span><b>Análise</b>Inicial Gratuita</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <section id="solucoes">
+      <div class="wrap">
+        <div class="title">
+          <h2>Nossas Soluções</h2>
+          <p>Um portfólio completo para transformar sua operação</p>
+        </div>
+        <ul class="sol">
+          <li class="card"><svg class="ic"><use href="#i-cloud"/></svg><h3>Integração de Sistemas</h3><p>Conecte seus sistemas de forma inteligente.</p></li>
+          <li class="card"><svg class="ic"><use href="#i-gear"/></svg><h3>Automação de Processos</h3><p>Menos retrabalho e mais controle.</p></li>
+          <li class="card"><svg class="ic"><use href="#i-brain"/></svg><h3>Inteligência Artificial</h3><p>Decisões mais precisas e estratégicas.</p></li>
+          <li class="card"><svg class="ic wa"><use href="#i-wa"/></svg><h3>Atendimento via WhatsApp</h3><p>Seu cliente sempre conectado.</p></li>
+          <li class="card"><svg class="ic"><use href="#i-bars"/></svg><h3>Análise de Dados</h3><p>Dados organizados para decidir melhor.</p></li>
+          <li class="card"><svg class="ic"><use href="#i-code"/></svg><h3>Desenvolvimento Sob Medida</h3><p>Sistemas personalizados para o seu negócio.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="servicos">
+      <div class="wrap split">
+        <div class="card dash" aria-label="Exemplo fictício de conciliação automática">
+          <div class="dash-head">
+            <h3>Conciliação Automática</h3>
+            <span class="tag"><svg class="ic"><use href="#i-check"/></svg>Exemplo ilustrativo</span>
+          </div>
+          <div class="stats">
+            <div><svg class="ic"><use href="#i-list"/></svg><span><b>4</b>Registros analisados</span></div>
+            <div class="ok"><svg class="ic"><use href="#i-okc"/></svg><span><b>2</b>Conferem</span></div>
+            <div class="rev"><svg class="ic"><use href="#i-clock"/></svg><span><b>2</b>Para revisão</span></div>
+          </div>
+          <svg class="chart" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9bff" stop-opacity=".75"/><stop offset="1" stop-color="#2f9bff" stop-opacity=".05"/></linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5bff" stop-opacity=".6"/><stop offset="1" stop-color="#8a5bff" stop-opacity=".05"/></linearGradient>
+            </defs>
+            <path d="M0 30h600M0 60h600M0 90h600" stroke="rgba(120,170,255,.14)" stroke-width="1"/>
+            <path d="M0 84 60 72 120 46 200 28 280 50 340 34 410 44 480 12 540 22 600 4V120H0Z" fill="url(#g1)"/>
+            <path d="M0 104 60 92 120 86 170 66 230 84 300 70 360 82 430 54 500 60 560 44 600 16V120H0Z" fill="url(#g2)"/>
+            <path d="M0 84 60 72 120 46 200 28 280 50 340 34 410 44 480 12 540 22 600 4" fill="none" stroke="#49c8ff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+            <path d="M0 104 60 92 120 86 170 66 230 84 300 70 360 82 430 54 500 60 560 44 600 16" fill="none" stroke="#d9a8ff" stroke-width="1.500" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Pedido</th><th>Valor ERP</th><th>Valor nota</th><th>Situação</th></tr></thead>
+              <tbody>
+                <tr><td>#1001</td><td>R$ 1.250,00</td><td>R$ 1.250,00</td><td class="good">Confere</td></tr>
+                <tr><td>#1002</td><td>R$ 780,50</td><td>R$ 870,50</td><td class="warn">Divergência</td></tr>
+                <tr><td>#1003</td><td>R$ 2.040,00</td><td>Sem nota emitida</td><td class="warn">Nota pendente</td></tr>
+                <tr><td>#1004</td><td>R$ 415,90</td><td>R$ 415,90</td><td class="good">Confere</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="selo">Exemplo ilustrativo, dados fictícios, não é um cliente nem um resultado real.</p>
+        </div>
+        <div>
+          <h2>Conferência <span class="cy">Automática</span></h2>
+          <p>Automatize a conciliação, integre seus dados e acompanhe sua operação com painéis claros, separando as exceções para a análise da sua equipe.</p>
+          <ul class="checks">
+            <li><svg class="ic"><use href="#i-check"/></svg>Divergências em destaque</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Exceções separadas para revisão</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Revisão humana preservada</li>
+          </ul>
+          <a class="btn btn-line" href="#empresa-virtual">Ver demonstração <svg class="ic" style="font-size:1.1rem;stroke-width:2.2"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+            <section class="ev" id="empresa-virtual">
+      <div class="wrap">
+        <h2>Uma empresa trabalhando virtualmente, com você no comando</h2>
+        <p>A DLS monta para o seu negócio equipes de agentes de IA, organizadas por departamento. Eles preparam o trabalho; <strong>nada importante sai sem a sua aprovação</strong>. Escolha um departamento e clique em "Aprovar" para ver o fluxo.</p>
+        <div class="ev-top" aria-hidden="true"><span class="ev-node you">Você aprova</span><span class="ev-arrow">→</span><span class="ev-node">Sua empresa [IA]</span><span class="ev-arrow">→</span><span class="ev-node">5 departamentos</span></div>
+        <p class="ev-agents"><strong id="ev-for"></strong> (muda conforme o ramo que você escolher na simulação logo abaixo)</p>
+        <div class="ev-tabs" role="group" aria-label="Departamento" id="ev-tabs"></div>
+        <p class="ev-agents" id="ev-agents"></p>
+        <div class="kb" id="kb"></div>
+        <div class="ev-note">Demonstração visual com tarefas fictícias, só para ilustrar o modelo. Não representa um cliente nem um resultado da DLS. Cada empresa tem seus próprios departamentos, regras e limites, definidos na análise gratuita.</div>
+        <p><a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vi%20a%20empresa%20virtual%20no%20site%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer">Quero uma equipe assim no meu negócio</a></p>
+      </div>
+    </section>
+
+<section class="sim" id="simulacao">
+      <div class="wrap">
+        <h2>Simule o que a automação pode representar</h2>
+        <p>Escolha o seu segmento, ajuste os números do seu negócio e veja uma estimativa de quanto um processo automatizado pode recuperar por mês.</p>
+        <div class="combo">
+          <label for="sim-seg">Qual é o seu ramo de atividade?</label>
+          <input id="sim-seg" list="sim-segs" type="text" autocomplete="off" placeholder="Digite ou escolha o seu ramo (ex.: dentista, seguradora, hospital...)">
+          <datalist id="sim-segs"></datalist>
+        </div>
+        <div class="sim-grid">
+          <div class="card sim-card"><div id="sim-campos"></div></div>
+          <div class="card sim-card">
+            <div class="proc" id="sim-proc"></div>
+            <p class="small" id="sim-desc"></p>
+            <div>Estimativa de ganho por mês</div>
+            <div class="res" id="sim-res">R$ 0</div>
+            <p class="small" id="sim-ano"></p>
+            <p class="small" id="sim-formula"></p>
+            <a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Fiz%20a%20simula%C3%A7%C3%A3o%20no%20site%20e%20quero%20uma%20an%C3%A1lise%20gratuita%20do%20meu%20caso." target="_blank" rel="noopener noreferrer">Quero uma análise gratuita do meu caso</a>
+            <div class="warn">Simulação ilustrativa com premissas que você pode editar. Não é promessa de resultado nem dado de cliente: o ganho real só é definido depois da análise do seu processo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="zap" id="como-fica">
+      <div class="wrap zap-grid">
+        <div>
+          <h2>Veja como seria um atendimento automatizado</h2>
+          <p>A conversa ao lado muda conforme o ramo que você escolheu na simulação. É um <strong>exemplo fictício</strong>, criado só para mostrar o tipo de atendimento, e não representa um cliente da DLS.</p>
+          <ul>
+            <li>O assistente responde rápido e organiza o pedido.</li>
+            <li>Preço, prazo e decisões ficam sempre com a sua equipe.</li>
+            <li>O que precisa de aprovação humana vai para uma fila, e nada importante sai sem o seu ok.</li>
+          </ul>
+          <a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vi%20o%20exemplo%20de%20atendimento%20no%20site%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer">Quero ver isso no meu negócio</a>
+        </div>
+        <div class="phone" aria-live="polite" aria-label="Exemplo fictício de conversa de WhatsApp">
+          <div class="phone-top"><b>Atendimento da sua empresa</b><span>exemplo fictício</span></div>
+          <div class="chat" id="chat"></div>
+        </div>
+      </div>
+    </section>
+
+<section class="video-band" id="video">
+      <div class="wrap video-row">
+        <div class="card video-frame">
+          <video id="filme" controls preload="metadata" playsinline poster="capa.png" aria-label="Vídeo de apresentação da De Leão Digital Solutions">
+            <source src="apresentacao.mp4" type="video/mp4">
+            Seu navegador não reproduz vídeo. Fale conosco pelo WhatsApp.
+          </video>
+        </div>
+        <div class="video-text">
+          <h2 style="font-size:clamp(1.5rem,2.6vw,1.75rem)">A DLS em Ação</h2>
+          <p style="color:#eaf1ff">Veja como nossas soluções de IA e automação podem ajudar o seu negócio.</p>
+          <ul class="checks blue">
+            <li><svg class="ic"><use href="#i-check"/></svg>Análise inicial gratuita</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Supervisão humana</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Diagnóstico claro</li>
+          </ul>
+          <button class="btn btn-line" type="button" onclick="var v=document.getElementById('filme');v.play();v.focus()">Assista ao Vídeo <svg class="ic" style="font-size:1.1rem"><use href="#i-play"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-band" id="como-trabalhamos">
+      <div class="wrap">
+        <div class="title">
+          <h2>Como Trabalhamos</h2>
+          <p>Um processo simples, transparente e eficiente</p>
+        </div>
+        <ol class="steps">
+          <li><span class="n">1</span><span>Entendemos<br>suas necessidades</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></li>
+          <li><span class="n">2</span><span>Desenvolvemos<br>a melhor solução</span><svg class="ic arr" aria-hidden="true"><use href="#i-arrow"/></svg></li>
+          <li><span class="n">3</span><span>Implementamos<br>e acompanhamos</span></li>
+        </ol>
+        <p class="note">A primeira conversa leva cerca de 20 minutos e não tem custo. Na Grande São Paulo, podemos ir até você, sem custo, se isso ajudar. Fora dela, conversamos por vídeo ou telefone.</p>
+      </div>
+    </section>
+
+    <section class="about" id="sobre">
+      <div class="wrap">
+        <div>
+          <h2>Atendemos Diversos Setores</h2>
+          <p>Soluções sob medida para diferentes segmentos</p>
+          <ul class="sectors">
+            <li><svg class="ic"><use href="#i-doc"/></svg>Escritórios contábeis</li>
+            <li><svg class="ic"><use href="#i-shield"/></svg>Corretoras de seguros</li>
+            <li><svg class="ic"><use href="#i-boxes"/></svg>Distribuidoras</li>
+            <li><svg class="ic"><use href="#i-store"/></svg>Comércio</li>
+            <li><svg class="ic"><use href="#i-clinic"/></svg>Clínicas</li>
+            <li><svg class="ic"><use href="#i-building"/></svg>Outras PMEs</li>
+          </ul>
+        </div>
+                <div class="about-text">
+          <span class="eyebrow">Quem está por trás</span>
+          <h2>Sobre a DLS</h2>
+          <p>A De Leão Digital Solutions é conduzida por Deleon Mackdonald, fundador com mais de 20 anos de experiência em desenvolvimento de sistemas. A DLS é uma empresa nova; por isso, não apresentamos clientes, depoimentos ou cases que ainda não temos. Preferimos começar com uma conversa transparente sobre o seu processo.</p>
+          <p class="contact">
+            <a href="https://wa.me/5511958007085" target="_blank" rel="noopener noreferrer">WhatsApp (11) 95800-7085</a>
+            <a href="mailto:deleondesenvolvimento@gmail.com">deleondesenvolvimento@gmail.com</a>
+          </p>
+          <div class="about-foot">
+            <span class="sign" aria-hidden="true">De Leão</span>
+            <a class="btn btn-line btn-sm" href="https://www.linkedin.com/company/deleao-digital-solutions/" target="_blank" rel="noopener noreferrer">Saiba mais sobre nós <svg class="ic" style="font-size:1rem;stroke-width:2.2"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy" id="privacidade">
+      <div class="wrap">
+        <details>
+          <summary>Privacidade e tratamento de dados</summary>
+          <p>O responsável pelo tratamento dos dados é Two Brothers Desenvolvimento e Informática LTDA (CNPJ 10.550.385/0001-14). Os contatos que usamos para uma primeira conversa são e-mails comerciais que a própria empresa publica em seu site ou canais de atendimento, e usamos só para apresentar nossa proposta de análise gratuita. Se você não quiser receber mensagens nossas, responda "SAIR" ou escreva para <a href="mailto:deleondesenvolvimento@gmail.com?subject=SAIR">deleondesenvolvimento@gmail.com</a>, e o seu contato é removido e não é procurado de novo.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contato">
+    <div class="wrap foot">
+      <a class="brand" href="#inicio" aria-label="DLS - De Leão Digital Solutions, voltar ao início">
+        <img src="assets/logo-leao.webp" alt="" width="62" height="60" loading="lazy">
+        <span><b>DLS</b><small>De Leão Digital Solutions</small></span>
+      </a>
+      <span class="slogan">Menos planilha. Menos retrabalho. Mais controle.</span>
+      <div class="social">
+        <a href="https://www.linkedin.com/company/deleao-digital-solutions/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn da DLS"><svg class="ic"><use href="#i-in"/></svg></a>
+        <a href="https://www.instagram.com/deleon.digitalsolution" target="_blank" rel="noopener noreferrer" aria-label="Instagram da DLS"><svg class="ic"><use href="#i-ig"/></svg></a>
+        <a href="https://www.facebook.com/profile.php?id=61597822404473" target="_blank" rel="noopener noreferrer" aria-label="Facebook da DLS"><svg class="ic"><use href="#i-fb"/></svg></a>
+        <a href="mailto:deleondesenvolvimento@gmail.com" aria-label="Enviar e-mail para a DLS"><svg class="ic"><use href="#i-mail"/></svg></a>
+      </div>
+      <a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20De%20Le%C3%A3o%20Digital%20Solutions%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-wa"/></svg>Fale Conosco</a>
+    </div>
+    <p class="wrap legal">© 2026 De Leão Digital Solutions, marca de Two Brothers Desenvolvimento e Informática LTDA, CNPJ 10.550.385/0001-14, São Paulo/SP. Atendimento de segunda a sexta, das 9h às 18h. WhatsApp <a href="https://wa.me/5511958007085" target="_blank" rel="noopener noreferrer">(11) 95800-7085</a> | <a href="mailto:deleondesenvolvimento@gmail.com">deleondesenvolvimento@gmail.com</a> | <a href="#privacidade">Privacidade</a></p>
+  </footer>
+<script>
+(function(){
+var SEG=[{n:"Clínica odontológica (dentista)",m:"agenda",k:"dentista odontologia ortodontia"},{n:"Clínica médica",m:"agenda",k:"medico consultorio"},{n:"Clínica de estética",m:"agenda",k:"estetica harmonizacao"},{n:"Clínica de fisioterapia",m:"agenda",k:"fisio reabilitacao"},{n:"Psicologia e terapia",m:"agenda",k:"psicologo terapeuta"},{n:"Nutrição",m:"agenda",k:"nutricionista"},{n:"Clínica de imagem e laboratório",m:"conf",k:"exames laboratorio diagnostico"},{n:"Clínica veterinária",m:"agenda",k:"veterinario pet"},{n:"Pet shop e banho e tosa",m:"agenda",k:"petshop"},{n:"Hospital",m:"conf",k:"hospitalar glosa"},{n:"Farmácia e drogaria",m:"pedidos",k:"drogaria"},{n:"Plano de saúde",m:"renov",k:"operadora"},{n:"Seguradora",m:"renov",k:"seguro apolice"},{n:"Corretora de seguros",m:"renov",k:"corretor seguros apolice"},{n:"Contabilidade",m:"conf",k:"contador escritorio contabil"},{n:"Advocacia",m:"agenda",k:"advogado escritorio juridico"},{n:"Consultoria empresarial",m:"agenda",k:"consultor"},{n:"Imobiliária",m:"pedidos",k:"imoveis corretor aluguel"},{n:"Administradora de condomínios",m:"cobr",k:"condominio"},{n:"Construtora e incorporadora",m:"conf",k:"obra construcao"},{n:"Arquitetura e engenharia",m:"agenda",k:"arquiteto engenheiro projeto"},{n:"Escola",m:"cobr",k:"colegio ensino mensalidade"},{n:"Curso de idiomas",m:"cobr",k:"ingles espanhol"},{n:"Faculdade e ensino superior",m:"cobr",k:"universidade"},{n:"Cursos livres e treinamentos",m:"pedidos",k:"capacitacao"},{n:"Academia e estúdio de treino",m:"cobr",k:"fitness pilates crossfit"},{n:"Salão de beleza e barbearia",m:"agenda",k:"cabeleireiro barbeiro manicure"},{n:"Spa e bem-estar",m:"agenda",k:"massagem"},{n:"Restaurante e lanchonete",m:"pedidos",k:"bar delivery comida"},{n:"Buffet e eventos",m:"pedidos",k:"festa casamento"},{n:"Padaria e confeitaria",m:"pedidos",k:"doces bolo"},{n:"Supermercado e mercado",m:"pedidos",k:"mercearia"},{n:"Loja de varejo",m:"pedidos",k:"comercio loja"},{n:"Loja de roupas e calçados",m:"pedidos",k:"moda vestuario"},{n:"E-commerce e loja virtual",m:"pedidos",k:"ecommerce online"},{n:"Distribuidora e atacado",m:"conf",k:"atacadista distribuicao"},{n:"Indústria e fábrica",m:"conf",k:"manufatura industria"},{n:"Indústria de embalagens",m:"conf",k:"plastico embalagem"},{n:"Gráfica e comunicação visual",m:"pedidos",k:"grafica"},{n:"Transportadora e logística",m:"conf",k:"frete carga entrega"},{n:"Oficina mecânica",m:"agenda",k:"mecanica automotivo"},{n:"Concessionária e revenda de veículos",m:"pedidos",k:"carros automoveis"},{n:"Autopeças",m:"pedidos",k:"pecas"},{n:"Locadora de veículos e equipamentos",m:"renov",k:"locacao aluguel"},{n:"Agência de marketing e publicidade",m:"conf",k:"agencia propaganda"},{n:"Empresa de TI e software",m:"conf",k:"tecnologia sistemas"},{n:"Provedor de internet e telecom",m:"cobr",k:"telecom internet"},{n:"Hotel e pousada",m:"pedidos",k:"hospedagem turismo"},{n:"Agência de viagens e turismo",m:"pedidos",k:"viagens"},{n:"Agronegócio e cooperativa agrícola",m:"conf",k:"agro fazenda rural"},{n:"Energia e instalações elétricas",m:"agenda",k:"eletrica solar"},{n:"Segurança e portaria",m:"renov",k:"vigilancia"},{n:"Limpeza e facilities",m:"renov",k:"conservacao terceirizacao"},{n:"Recursos humanos e recrutamento",m:"pedidos",k:"rh vagas selecao"},{n:"Banco, cooperativa de crédito e fintech",m:"cobr",k:"financeira credito"},{n:"Empresa de cobrança e recuperação de crédito",m:"cobr",k:"cobranca"},{n:"Casa lotérica e serviços",m:"pedidos",k:"servicos"},{n:"Funerária e serviços funerários",m:"pedidos",k:"funeral"},{n:"Igreja, ONG e associação",m:"renov",k:"terceiro setor doacao"},{n:"Órgão público e prefeitura",m:"conf",k:"governo prefeitura"},{n:"Assistência técnica e manutenção",m:"agenda",k:"conserto reparo"},{n:"Estúdio de fotografia e audiovisual",m:"pedidos",k:"foto video"},{n:"Lavanderia",m:"pedidos",k:"tinturaria"},{n:"Móveis e decoração",m:"pedidos",k:"marcenaria"},{n:"Material de construção",m:"pedidos",k:"deposito"},{n:"Comércio exterior e importação",m:"conf",k:"importadora exportadora"},{n:"Cartório e serviços notariais",m:"agenda",k:"cartorio"},{n:"Despachante e documentação",m:"agenda",k:"documentos"}];
+var M={
+agenda:{key:"agenda",proc:"Confirmação e remarcação automática de horários pelo WhatsApp",desc:"Reduz faltas e horários vagos: o cliente confirma ou remarca por mensagem e a agenda é reaproveitada.",campos:[["Atendimentos por mês",200],["Faltas atuais (%)",15],["Valor médio por atendimento (R$)",200],["Redução esperada das faltas (%)",30]],calc:function(v){return v[0]*v[1]/100*v[3]/100*v[2]},formula:"atendimentos × faltas × redução esperada × valor médio"},
+renov:{key:"renov",proc:"Avisos automáticos de renovação e acompanhamento de propostas",desc:"Nada vence sem aviso: o cliente é lembrado no prazo certo e a equipe vê o que ainda está pendente.",campos:[["Renovações ou recompras previstas por mês",150],["Taxa atual de renovação (%)",70],["Receita média por cliente (R$)",300],["Melhoria esperada (pontos percentuais)",5]],calc:function(v){return v[0]*v[3]/100*v[2]},formula:"renovações previstas × melhoria esperada × receita média por cliente"},
+conf:{key:"conf",proc:"Conferência automática de valores e documentos, apontando divergências antes que virem perda",desc:"Compara informações de sistemas diferentes e separa só as exceções para a equipe revisar.",campos:[["Valor mensal conferido (R$)",500000],["Perdas ou erros atuais (% do valor)",3],["Redução esperada (%)",20]],calc:function(v){return v[0]*v[1]/100*v[2]/100},formula:"valor conferido × perdas atuais × redução esperada"},
+pedidos:{key:"pedidos",proc:"Atendimento e pedidos por WhatsApp ligados ao seu sistema, sem contato perdido",desc:"Respostas rápidas e organizadas: quem pergunta fora do horário ou em horário cheio não fica sem retorno.",campos:[["Contatos por mês",300],["Sem resposta a tempo hoje (%)",20],["Taxa de fechamento (%)",25],["Ticket médio (R$)",400],["Recuperação esperada desses contatos (%)",30]],calc:function(v){return v[0]*v[1]/100*v[4]/100*v[2]/100*v[3]},formula:"contatos × sem resposta × recuperação × taxa de fechamento × ticket médio"},
+cobr:{key:"cobr",proc:"Lembretes e cobrança automática de pagamentos em atraso",desc:"Avisos antes e depois do vencimento, com registro do que foi enviado e de quem já pagou.",campos:[["Valor faturado por mês (R$)",100000],["Atraso ou inadimplência atual (%)",8],["Redução esperada do atraso (%)",20]],calc:function(v){return v[0]*v[1]/100*v[2]/100},formula:"valor faturado × atraso atual × redução esperada"}
+};
+M.geral={key:"conf",proc:"Conferência automática de rotinas manuais, apontando divergências e separando exceções",desc:"Ramo fora da lista: usamos um modelo geral de conferência. Na análise gratuita, a gente identifica o processo certo para o seu caso.",campos:M.conf.campos,calc:M.conf.calc,formula:M.conf.formula};
+function nz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+var box=document.getElementById("sim-campos"),inp=document.getElementById("sim-seg"),dl=document.getElementById("sim-segs"),cur=null,fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+SEG.forEach(function(s){var o=document.createElement("option");o.value=s.n;dl.appendChild(o)});
+function vals(){var r=[];box.querySelectorAll("input").forEach(function(i){var x=parseFloat(String(i.value).replace(",","."));r.push(isNaN(x)||x<0?0:x)});return r}
+function calc(){if(!cur)return;var g=cur.calc(vals());document.getElementById("sim-res").textContent=fmt.format(g);document.getElementById("sim-ano").textContent="Em 12 meses, com as mesmas premissas: "+fmt.format(g*12);document.getElementById("sim-formula").textContent="Como é calculado: "+cur.formula+"."}
+function draw(m){cur=m;box.innerHTML="";if(!m){box.innerHTML='<p class="small">Os campos do seu ramo aparecem aqui. Você pode ajustar cada número.</p>';document.getElementById("sim-proc").textContent="Escolha o seu ramo para ver um exemplo";document.getElementById("sim-desc").textContent="Digite ou selecione acima. A simulação usa o modelo de automação mais comum do seu tipo de negócio.";document.getElementById("sim-res").textContent="R$ 0";document.getElementById("sim-ano").textContent="";document.getElementById("sim-formula").textContent="";return}m.campos.forEach(function(c,k){var l=document.createElement("label");l.textContent=c[0];l.htmlFor="sim-"+k;var i=document.createElement("input");i.id="sim-"+k;i.type="number";i.min="0";i.step="any";i.inputMode="decimal";i.value=c[1];i.addEventListener("input",calc);box.appendChild(l);box.appendChild(i)});document.getElementById("sim-proc").textContent=m.proc;document.dispatchEvent(new CustomEvent("simmodel",{detail:m.key}));document.getElementById("sim-desc").textContent=m.desc;calc()}
+function find(q){var n=nz(q);if(n.length<2)return null;var e=SEG.filter(function(s){return nz(s.n)===n})[0];if(e)return M[e.m];var p=SEG.filter(function(s){return nz(s.n+" "+s.k).indexOf(n)>-1})[0];return p?M[p.m]:M.geral}
+inp.addEventListener("input",function(){draw(find(inp.value));document.dispatchEvent(new CustomEvent("simseg",{detail:inp.value}))});
+draw(null);
+})();
+</script>
+<script>
+(function(){
+var D={
+agenda:[["cli","Oi! Posso remarcar minha consulta de amanhã?"],["ia","Claro! Tenho quinta às 10h ou sexta às 15h. Qual prefere?"],["cli","Quinta às 10h."],["ia","Remarcado para quinta, 10h. Enviarei um lembrete na véspera."],["sys","A agenda é atualizada e a equipe vê tudo no painel."]],
+renov:[["ia","Olá! O seu seguro vence em 15 dias. Quer que a corretora prepare a renovação?"],["cli","Quero sim, mas queria comparar o valor."],["ia","Certo. Vou avisar a corretora para enviar uma proposta. Ela responde por aqui."],["sys","Proposta e valores são decididos e enviados pela equipe humana."]],
+conf:[["ia","Conferência concluída: 4 registros analisados, 2 conferem."],["ia","Para revisão: #1002 (valor do sistema diferente da nota) e #1003 (nota não emitida)."],["cli","Pode separar esses dois para eu olhar hoje."],["ia","Feito. Ficaram na sua fila de revisão."],["sys","Nada é corrigido sem a aprovação da equipe."]],
+pedidos:[["cli","Boa noite! Vocês têm esse modelo disponível?"],["ia","Boa noite! Tenho sim. Posso anotar o seu pedido e a equipe confirma o valor amanhã cedo."],["cli","Pode anotar."],["ia","Pedido anotado. A equipe retorna amanhã com a confirmação."],["sys","Contato fora do horário não fica sem resposta, e o fechamento é da equipe."]],
+cobr:[["ia","Olá! A mensalidade de dezembro vence amanhã. Posso enviar o link de pagamento?"],["cli","Pode enviar."],["ia","Enviado! Assim que o pagamento for confirmado, avisamos por aqui."],["sys","A equipe vê quem pagou e quem ainda está pendente, sem planilha."]]
+};
+var chat=document.getElementById("chat"),timers=[],reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function show(key){timers.forEach(clearTimeout);timers=[];chat.innerHTML="";(D[key]||D.conf).forEach(function(m,i){var f=function(){var d=document.createElement("div");d.className="msg "+m[0];d.textContent=m[1];chat.appendChild(d)};if(reduce)f();else timers.push(setTimeout(f,i*1100))})}
+document.addEventListener("simmodel",function(e){show(e.detail)});
+show("agenda");
+})();
+</script>
+<script>
+(function(){
+var P={geral:[
+{n:"Vendas",a:"SDR de IA, qualificador, agendador, redator de proposta",c:[["Contato novo: pedido de orçamento","SDR de IA"],["Qualificar: porte e necessidade","Qualificador"],["Sugerir horário de conversa de 20 min","Agendador"],["Rascunho de proposta","Redator de proposta"]]},
+{n:"Marketing",a:"Roteirista, redator de posts, gestor de postagens",c:[["Post da semana sobre o seu setor","Redator de posts"],["Roteiro de vídeo curto","Roteirista"],["Texto de anúncio","Redator de posts"],["Calendário da próxima semana","Gestor de postagens"]]},
+{n:"Financeiro",a:"Conferente de contas, analista de caixa, cobrança",c:[["Conferir pedidos e notas do dia","Conferente de contas"],["Boletos que vencem esta semana","Analista de caixa"],["Lembrete de cobrança preparado","Cobrança"],["Resumo do caixa do dia","Analista de caixa"]]},
+{n:"Atendimento",a:"Triador de mensagens, redator de respostas",c:[["Pergunta de cliente: horário de atendimento","Triador"],["Pedido de remarcação","Triador"],["Reclamação: separar para a equipe","Triador"],["Resposta rascunhada","Redator de respostas"]]},
+{n:"Assistente",a:"Organizador de agenda, gestor da fila de aprovação",c:[["Agenda de amanhã","Organizador de agenda"],["Pendências que dependem de você","Gestor da fila"],["Lembrete de reunião","Organizador de agenda"],["Resumo do dia","Gestor da fila"]]}
+],hospital:[{n:"Recepção e agenda",a:"Agendador, confirmador de consultas",c:[["Confirmar consultas de amanhã","Confirmador"],["Pedido de remarcação por mensagem","Agendador"],["Preencher horário vago da agenda","Agendador"],["Lista de espera avisada","Confirmador"]]},{n:"Faturamento",a:"Conferente de contas e guias, analista de glosas",c:[["Conferir guias antes do envio","Conferente de guias"],["Apontar divergência de valor","Conferente de guias"],["Separar exceções para revisão","Analista de glosas"],["Resumo do faturamento do dia","Analista de glosas"]]},{n:"Atendimento",a:"Triador de mensagens, redator de respostas",c:[["Dúvida sobre horário de visita","Triador"],["Pedido de segunda via de documento","Triador"],["Mensagem que precisa de pessoa da equipe","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Suprimentos",a:"Controle de estoque, preparador de pedidos de compra",c:[["Item abaixo do estoque mínimo","Controle de estoque"],["Cotação preparada com fornecedores","Preparador de compras"],["Pedido de compra para aprovação","Preparador de compras"],["Entrega prevista conferida","Controle de estoque"]]},{n:"Direção",a:"Assistente da diretoria, gestor da fila de aprovação",c:[["Resumo do dia para a diretoria","Assistente"],["Pendências que dependem de decisão","Gestor da fila"],["Agenda de reuniões","Assistente"],["Relatório semanal","Gestor da fila"]]}],clinica:[{n:"Agenda",a:"Confirmador, agendador",c:[["Confirmar consultas de amanhã","Confirmador"],["Remarcação por mensagem","Agendador"],["Horário vago preenchido","Agendador"],["Lembrete na véspera","Confirmador"]]},{n:"Atendimento",a:"Triador, redator de respostas",c:[["Pergunta sobre horário e endereço","Triador"],["Pedido de orçamento","Triador"],["Mensagem para a recepção humana","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Financeiro",a:"Conferente, cobrança",c:[["Conferir recebimentos do dia","Conferente"],["Lembrete de pagamento preparado","Cobrança"],["Contas a pagar da semana","Conferente"],["Resumo do caixa","Conferente"]]},{n:"Marketing",a:"Redator de posts, roteirista",c:[["Post educativo da semana","Redator de posts"],["Roteiro de vídeo curto","Roteirista"],["Aviso de campanha sazonal","Redator de posts"],["Calendário do mês","Redator de posts"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}],seguro:[{n:"Renovações",a:"Monitor de vencimentos, redator de avisos",c:[["Apólices que vencem em 15 dias","Monitor de vencimentos"],["Aviso de renovação preparado","Redator de avisos"],["Cliente pediu comparação de valores","Triador"],["Lista de pendentes","Monitor de vencimentos"]]},{n:"Cotações",a:"Coletor de dados, preparador de propostas",c:[["Pedido de cotação recebido","Triador"],["Dados do cliente organizados","Coletor de dados"],["Comparativo para a corretora","Preparador de propostas"],["Proposta rascunhada","Preparador de propostas"]]},{n:"Atendimento",a:"Triador, redator de respostas",c:[["Dúvida sobre cobertura","Triador"],["Aviso de sinistro: encaminhar para a equipe","Triador"],["Segunda via de documento","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Financeiro",a:"Conferente, cobrança",c:[["Conferir comissões do mês","Conferente"],["Parcelas em atraso","Cobrança"],["Lembrete preparado","Cobrança"],["Resumo do caixa","Conferente"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}],contabil:[{n:"Conferência",a:"Conferente de lançamentos, analista de divergências",c:[["Conferir extratos e lançamentos","Conferente"],["Divergência apontada","Analista de divergências"],["Documento faltando para o cliente","Analista de divergências"],["Resumo do fechamento","Conferente"]]},{n:"Obrigações",a:"Monitor de prazos, preparador de avisos",c:[["Prazo fiscal da semana","Monitor de prazos"],["Aviso ao cliente preparado","Preparador de avisos"],["Checklist do mês","Monitor de prazos"],["Pendências de documentos","Preparador de avisos"]]},{n:"Atendimento",a:"Triador, redator de respostas",c:[["Dúvida de cliente","Triador"],["Pedido de documento","Triador"],["Assunto para o contador","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Cobrança",a:"Preparador de cobrança",c:[["Honorários vencendo","Preparador de cobrança"],["Lembrete preparado","Preparador de cobrança"],["Cliente em atraso","Preparador de cobrança"],["Resumo de recebimentos","Preparador de cobrança"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}],comercio:[{n:"Vendas",a:"Atendente de vendas, qualificador",c:[["Pergunta sobre produto","Atendente de vendas"],["Pedido anotado fora do horário","Atendente de vendas"],["Orçamento rascunhado","Qualificador"],["Cliente para retorno","Qualificador"]]},{n:"Estoque",a:"Controle de estoque, preparador de compras",c:[["Item abaixo do mínimo","Controle de estoque"],["Cotação preparada","Preparador de compras"],["Pedido de compra para aprovação","Preparador de compras"],["Entrega conferida","Controle de estoque"]]},{n:"Financeiro",a:"Conferente, cobrança",c:[["Conferir pedidos e notas","Conferente"],["Boletos da semana","Conferente"],["Lembrete de cobrança","Cobrança"],["Resumo do caixa","Conferente"]]},{n:"Marketing",a:"Redator de posts, roteirista",c:[["Post da semana","Redator de posts"],["Promoção sazonal","Redator de posts"],["Roteiro de vídeo curto","Roteirista"],["Calendário do mês","Redator de posts"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}]};var LABEL={geral:'Exemplo geral',hospital:'Hospital',clinica:'Clínica ou consultório',seguro:'Seguradora ou corretora',contabil:'Contabilidade',comercio:'Comércio e serviços'};var DEP=P.geral;
+var COL=["Entrada","Agentes trabalhando","Para aprovar (você)","Concluído"],CLS=["","","appr","done"];
+var tabs=document.getElementById("ev-tabs"),kb=document.getElementById("kb"),ag=document.getElementById("ev-agents"),cur=0,st=[],tm=null,reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function render(){kb.innerHTML="";COL.forEach(function(name,s){var col=document.createElement("div");col.className="kb-col "+CLS[s];var h=document.createElement("h3");h.textContent=name;col.appendChild(h);DEP[cur].c.forEach(function(c,i){if(st[i]!==s)return;var d=document.createElement("div");d.className="kb-card";d.textContent=c[0];var sm=document.createElement("small");sm.textContent=c[1];d.appendChild(sm);if(s===2){var b=document.createElement("button");b.type="button";b.textContent="Aprovar";b.addEventListener("click",function(){st[i]=3;render()});d.appendChild(b)}col.appendChild(d)});kb.appendChild(col)})}
+function tick(){var n=DEP[cur].c.length,i;for(i=0;i<n;i++){if(st[i]===1){st[i]=2;render();return}}for(i=0;i<n;i++){if(st[i]===0){st[i]=1;render();return}}}
+function start(k){cur=k;clearInterval(tm);st=DEP[k].c.map(function(){return 0});ag.textContent="Agentes deste departamento (exemplo): "+DEP[k].a+".";Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-pressed",j===k?"true":"false")});render();if(reduce){st=st.map(function(){return 2});render()}else tm=setInterval(tick,1400)}
+function build(key){DEP=P[key];tabs.innerHTML="";DEP.forEach(function(d,k){var b=document.createElement("button");b.type="button";b.textContent=d.n;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){start(k)});tabs.appendChild(b)});document.getElementById("ev-for").textContent="Exemplo para: "+LABEL[key];start(0)}
+function nz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function pick(q){var n=nz(q);if(/hospital|plano de saude|operadora/.test(n))return"hospital";if(/odont|dentista|clinica|medic|estetica|fisio|psicolog|nutri|veterin|laborat|imagem|pet|farmac/.test(n))return"clinica";if(/segur|corret/.test(n))return"seguro";if(/contab|advoc|cartorio|despach/.test(n))return"contabil";if(/loja|comerc|varejo|supermerc|padaria|restaur|distribu|atacad|industr|e-commerce|moda|autope|oficina|escola|academia|salao/.test(n))return"comercio";return"geral"}
+var curKey="";document.addEventListener("simseg",function(e){var k=pick(e.detail||"");if(String(e.detail||"").trim().length<2)k="geral";if(k!==curKey){curKey=k;build(k)}});
+curKey="geral";build("geral");
+})();
+</script>
+</body>
+</html>

@@ -289,6 +289,42 @@
     .ev-note { margin-top:14px; font-size:.84rem; color:var(--warn); border:1px solid rgba(255,194,122,.5); border-radius:8px; padding:10px 12px; }
     @media (max-width: 900px) { .kb { grid-template-columns:1fr 1fr; } }
     @media (max-width: 520px) { .kb { grid-template-columns:1fr; } .kb-col { min-height:0; } }
+  
+    .of-head { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 10px; }
+    .of-kpi { border:1px solid rgba(47,211,176,.45); border-radius:12px; padding:12px 16px; background:linear-gradient(180deg,rgba(10,44,66,.9),rgba(5,20,36,.95)); box-shadow:0 0 18px rgba(47,211,176,.14), inset 0 0 18px rgba(47,211,176,.07); display:flex; flex-direction:column; }
+    .of-kpi b { font-size:1.9rem; line-height:1.1; color:#4ff0cf; }
+    .of-kpi span { color:var(--muted); font-size:.85rem; }
+    .of-kpi.wait b { color:#ffc861; }
+    .of-kpi.load b { color:var(--cyan); }
+    .spark { display:flex; align-items:flex-end; gap:2px; height:22px; margin-top:4px; }
+    .spark i { flex:1; background:linear-gradient(180deg,#35c4ff,#1f7dff); border-radius:2px 2px 0 0; min-height:2px; }
+    .of-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .room { border:1px solid rgba(47,211,176,.45); border-radius:14px; background:linear-gradient(180deg,rgba(9,36,56,.95),rgba(4,16,30,.98)); box-shadow:0 0 18px rgba(47,211,176,.12); overflow:hidden; display:flex; flex-direction:column; }
+    .room.waiting { border-color:#ffc861; box-shadow:0 0 20px rgba(255,200,97,.25); }
+    .room.rest { border-color:rgba(122,140,255,.5); }
+    .room-top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px 0; }
+    .room-top h3 { margin:0; font-size:.98rem; }
+    .badge { font-size:.68rem; font-weight:800; letter-spacing:.04em; padding:3px 8px; border-radius:6px; border:1px solid #36e06a; color:#36e06a; background:rgba(54,224,106,.12); white-space:nowrap; }
+    .room.waiting .badge { border-color:#ffc861; color:#ffc861; background:rgba(255,200,97,.12); }
+    .scene { position:relative; height:92px; margin:8px 12px; border-radius:10px; overflow:hidden; background:radial-gradient(ellipse at 30% 100%,rgba(47,211,176,.35),transparent 60%),linear-gradient(135deg,#0a2a44,#06162a); border:1px solid rgba(47,211,176,.25); display:flex; align-items:flex-end; justify-content:center; gap:14px; padding:0 12px 10px; }
+    .desk { width:46px; height:34px; border-radius:5px 5px 2px 2px; background:linear-gradient(180deg,#123a5c,#0a2238); border:1px solid rgba(53,196,255,.5); box-shadow:0 0 10px rgba(53,196,255,.25); position:relative; }
+    .desk::after { content:""; position:absolute; inset:4px; border-radius:3px; background:repeating-linear-gradient(0deg,rgba(79,240,207,.55) 0 2px,transparent 2px 6px); opacity:.7; }
+    .room.waiting .desk::after { background:repeating-linear-gradient(0deg,rgba(255,200,97,.6) 0 2px,transparent 2px 6px); }
+    .room:not(.waiting):not(.rest) .desk::after { animation: scan 1.4s linear infinite; }
+    @keyframes scan { from { background-position:0 0; } to { background-position:0 12px; } }
+    .agents { position:absolute; left:10px; top:8px; display:flex; }
+    .av { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:.68rem; font-weight:800; color:#041; border:2px solid #06162a; margin-right:-6px; }
+    .room-body { padding:2px 12px 12px; font-size:.84rem; display:grid; gap:5px; }
+    .room-body div b { color:var(--cyan); font-weight:700; }
+    .room-body .now b { color:#4ff0cf; }
+    .bar { height:7px; border-radius:6px; background:#0a2036; border:1px solid rgba(53,196,255,.3); overflow:hidden; }
+    .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#2fd3b0,#35c4ff); transition:width .5s linear; }
+    .room.waiting .bar i { background:linear-gradient(90deg,#ffc861,#ff9f43); }
+    .room-body button { justify-self:start; font:inherit; font-size:.8rem; font-weight:800; color:#031; background:#ffc861; border:0; border-radius:6px; padding:5px 12px; cursor:pointer; }
+    .room-body button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+    .rest .scene { background:radial-gradient(circle at 50% 40%,rgba(122,140,255,.35),transparent 60%),linear-gradient(135deg,#0c1740,#060d22); align-items:center; font-size:1.6rem; }
+    @media (max-width: 960px) { .of-head { grid-template-columns:1fr 1fr; } .of-grid { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 560px) { .of-grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -426,15 +462,18 @@
 
             <section class="ev" id="empresa-virtual">
       <div class="wrap">
-        <h2>Uma empresa trabalhando virtualmente, com você no comando</h2>
-        <p>A DLS monta para o seu negócio equipes de agentes de IA, organizadas por departamento. Eles preparam o trabalho; <strong>nada importante sai sem a sua aprovação</strong>. Escolha um departamento e clique em "Aprovar" para ver o fluxo.</p>
-        <div class="ev-top" aria-hidden="true"><span class="ev-node you">Você aprova</span><span class="ev-arrow">→</span><span class="ev-node">Sua empresa [IA]</span><span class="ev-arrow">→</span><span class="ev-node">5 departamentos</span></div>
-        <p class="ev-agents"><strong id="ev-for"></strong> (muda conforme o ramo que você escolher na simulação logo abaixo)</p>
-        <div class="ev-tabs" role="group" aria-label="Departamento" id="ev-tabs"></div>
-        <p class="ev-agents" id="ev-agents"></p>
-        <div class="kb" id="kb"></div>
-        <div class="ev-note">Demonstração visual com tarefas fictícias, só para ilustrar o modelo. Não representa um cliente nem um resultado da DLS. Cada empresa tem seus próprios departamentos, regras e limites, definidos na análise gratuita.</div>
-        <p><a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vi%20a%20empresa%20virtual%20no%20site%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer">Quero uma equipe assim no meu negócio</a></p>
+        <h2>Seu escritório virtual, trabalhando ao vivo</h2>
+        <p>É assim que a DLS pode montar a operação do seu negócio: salas por departamento, com agentes de IA trabalhando nas tarefas e <strong>pedindo a sua aprovação</strong> no que importa. Tudo se move sozinho. É uma <strong>demonstração com tarefas fictícias</strong>, que muda conforme o ramo escolhido na simulação logo abaixo.</p>
+        <div class="of-head">
+          <div class="of-kpi"><b id="k-salas">0</b><span>salas trabalhando</span></div>
+          <div class="of-kpi"><b id="k-robos">0</b><span>agentes trabalhando</span></div>
+          <div class="of-kpi wait"><b id="k-espera">0</b><span>esperando você</span></div>
+          <div class="of-kpi load"><span>Carga atual</span><b id="k-carga">0%</b><div class="spark" id="spark" aria-hidden="true"></div></div>
+        </div>
+        <p class="ev-agents"><strong id="ev-for"></strong></p>
+        <div class="of-grid" id="rooms"></div>
+        <div class="ev-note">Demonstração visual com tarefas fictícias, só para ilustrar o modelo. Não representa um cliente nem um resultado da DLS. Cada empresa tem seus departamentos, regras e limites, definidos na análise gratuita.</div>
+        <p><a class="btn btn-green" href="https://wa.me/5511958007085?text=Ol%C3%A1!%20Vi%20o%20escrit%C3%B3rio%20virtual%20no%20site%20e%20quero%20uma%20an%C3%A1lise%20gratuita." target="_blank" rel="noopener noreferrer">Quero um escritório virtual no meu negócio</a></p>
       </div>
     </section>
 
@@ -621,16 +660,34 @@ var P={geral:[
 {n:"Atendimento",a:"Triador de mensagens, redator de respostas",c:[["Pergunta de cliente: horário de atendimento","Triador"],["Pedido de remarcação","Triador"],["Reclamação: separar para a equipe","Triador"],["Resposta rascunhada","Redator de respostas"]]},
 {n:"Assistente",a:"Organizador de agenda, gestor da fila de aprovação",c:[["Agenda de amanhã","Organizador de agenda"],["Pendências que dependem de você","Gestor da fila"],["Lembrete de reunião","Organizador de agenda"],["Resumo do dia","Gestor da fila"]]}
 ],hospital:[{n:"Recepção e agenda",a:"Agendador, confirmador de consultas",c:[["Confirmar consultas de amanhã","Confirmador"],["Pedido de remarcação por mensagem","Agendador"],["Preencher horário vago da agenda","Agendador"],["Lista de espera avisada","Confirmador"]]},{n:"Faturamento",a:"Conferente de contas e guias, analista de glosas",c:[["Conferir guias antes do envio","Conferente de guias"],["Apontar divergência de valor","Conferente de guias"],["Separar exceções para revisão","Analista de glosas"],["Resumo do faturamento do dia","Analista de glosas"]]},{n:"Atendimento",a:"Triador de mensagens, redator de respostas",c:[["Dúvida sobre horário de visita","Triador"],["Pedido de segunda via de documento","Triador"],["Mensagem que precisa de pessoa da equipe","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Suprimentos",a:"Controle de estoque, preparador de pedidos de compra",c:[["Item abaixo do estoque mínimo","Controle de estoque"],["Cotação preparada com fornecedores","Preparador de compras"],["Pedido de compra para aprovação","Preparador de compras"],["Entrega prevista conferida","Controle de estoque"]]},{n:"Direção",a:"Assistente da diretoria, gestor da fila de aprovação",c:[["Resumo do dia para a diretoria","Assistente"],["Pendências que dependem de decisão","Gestor da fila"],["Agenda de reuniões","Assistente"],["Relatório semanal","Gestor da fila"]]}],clinica:[{n:"Agenda",a:"Confirmador, agendador",c:[["Confirmar consultas de amanhã","Confirmador"],["Remarcação por mensagem","Agendador"],["Horário vago preenchido","Agendador"],["Lembrete na véspera","Confirmador"]]},{n:"Atendimento",a:"Triador, redator de respostas",c:[["Pergunta sobre horário e endereço","Triador"],["Pedido de orçamento","Triador"],["Mensagem para a recepção humana","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Financeiro",a:"Conferente, cobrança",c:[["Conferir recebimentos do dia","Conferente"],["Lembrete de pagamento preparado","Cobrança"],["Contas a pagar da semana","Conferente"],["Resumo do caixa","Conferente"]]},{n:"Marketing",a:"Redator de posts, roteirista",c:[["Post educativo da semana","Redator de posts"],["Roteiro de vídeo curto","Roteirista"],["Aviso de campanha sazonal","Redator de posts"],["Calendário do mês","Redator de posts"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}],seguro:[{n:"Renovações",a:"Monitor de vencimentos, redator de avisos",c:[["Apólices que vencem em 15 dias","Monitor de vencimentos"],["Aviso de renovação preparado","Redator de avisos"],["Cliente pediu comparação de valores","Triador"],["Lista de pendentes","Monitor de vencimentos"]]},{n:"Cotações",a:"Coletor de dados, preparador de propostas",c:[["Pedido de cotação recebido","Triador"],["Dados do cliente organizados","Coletor de dados"],["Comparativo para a corretora","Preparador de propostas"],["Proposta rascunhada","Preparador de propostas"]]},{n:"Atendimento",a:"Triador, redator de respostas",c:[["Dúvida sobre cobertura","Triador"],["Aviso de sinistro: encaminhar para a equipe","Triador"],["Segunda via de documento","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Financeiro",a:"Conferente, cobrança",c:[["Conferir comissões do mês","Conferente"],["Parcelas em atraso","Cobrança"],["Lembrete preparado","Cobrança"],["Resumo do caixa","Conferente"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}],contabil:[{n:"Conferência",a:"Conferente de lançamentos, analista de divergências",c:[["Conferir extratos e lançamentos","Conferente"],["Divergência apontada","Analista de divergências"],["Documento faltando para o cliente","Analista de divergências"],["Resumo do fechamento","Conferente"]]},{n:"Obrigações",a:"Monitor de prazos, preparador de avisos",c:[["Prazo fiscal da semana","Monitor de prazos"],["Aviso ao cliente preparado","Preparador de avisos"],["Checklist do mês","Monitor de prazos"],["Pendências de documentos","Preparador de avisos"]]},{n:"Atendimento",a:"Triador, redator de respostas",c:[["Dúvida de cliente","Triador"],["Pedido de documento","Triador"],["Assunto para o contador","Triador"],["Resposta rascunhada","Redator de respostas"]]},{n:"Cobrança",a:"Preparador de cobrança",c:[["Honorários vencendo","Preparador de cobrança"],["Lembrete preparado","Preparador de cobrança"],["Cliente em atraso","Preparador de cobrança"],["Resumo de recebimentos","Preparador de cobrança"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}],comercio:[{n:"Vendas",a:"Atendente de vendas, qualificador",c:[["Pergunta sobre produto","Atendente de vendas"],["Pedido anotado fora do horário","Atendente de vendas"],["Orçamento rascunhado","Qualificador"],["Cliente para retorno","Qualificador"]]},{n:"Estoque",a:"Controle de estoque, preparador de compras",c:[["Item abaixo do mínimo","Controle de estoque"],["Cotação preparada","Preparador de compras"],["Pedido de compra para aprovação","Preparador de compras"],["Entrega conferida","Controle de estoque"]]},{n:"Financeiro",a:"Conferente, cobrança",c:[["Conferir pedidos e notas","Conferente"],["Boletos da semana","Conferente"],["Lembrete de cobrança","Cobrança"],["Resumo do caixa","Conferente"]]},{n:"Marketing",a:"Redator de posts, roteirista",c:[["Post da semana","Redator de posts"],["Promoção sazonal","Redator de posts"],["Roteiro de vídeo curto","Roteirista"],["Calendário do mês","Redator de posts"]]},{n:"Gestão",a:"Assistente, gestor da fila",c:[["Resumo do dia","Assistente"],["Pendências para decidir","Gestor da fila"],["Agenda de amanhã","Assistente"],["Relatório da semana","Gestor da fila"]]}]};var LABEL={geral:'Exemplo geral',hospital:'Hospital',clinica:'Clínica ou consultório',seguro:'Seguradora ou corretora',contabil:'Contabilidade',comercio:'Comércio e serviços'};var DEP=P.geral;
-var COL=["Entrada","Agentes trabalhando","Para aprovar (você)","Concluído"],CLS=["","","appr","done"];
-var tabs=document.getElementById("ev-tabs"),kb=document.getElementById("kb"),ag=document.getElementById("ev-agents"),cur=0,st=[],tm=null,reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function render(){kb.innerHTML="";COL.forEach(function(name,s){var col=document.createElement("div");col.className="kb-col "+CLS[s];var h=document.createElement("h3");h.textContent=name;col.appendChild(h);DEP[cur].c.forEach(function(c,i){if(st[i]!==s)return;var d=document.createElement("div");d.className="kb-card";d.textContent=c[0];var sm=document.createElement("small");sm.textContent=c[1];d.appendChild(sm);if(s===2){var b=document.createElement("button");b.type="button";b.textContent="Aprovar";b.addEventListener("click",function(){st[i]=3;render()});d.appendChild(b)}col.appendChild(d)});kb.appendChild(col)})}
-function tick(){var n=DEP[cur].c.length,i;for(i=0;i<n;i++){if(st[i]===1){st[i]=2;render();return}}for(i=0;i<n;i++){if(st[i]===0){st[i]=1;render();return}}}
-function start(k){cur=k;clearInterval(tm);st=DEP[k].c.map(function(){return 0});ag.textContent="Agentes deste departamento (exemplo): "+DEP[k].a+".";Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-pressed",j===k?"true":"false")});render();if(reduce){st=st.map(function(){return 2});render()}else tm=setInterval(tick,1400)}
-function build(key){DEP=P[key];tabs.innerHTML="";DEP.forEach(function(d,k){var b=document.createElement("button");b.type="button";b.textContent=d.n;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){start(k)});tabs.appendChild(b)});document.getElementById("ev-for").textContent="Exemplo para: "+LABEL[key];start(0)}
 function nz(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function pick(q){var n=nz(q);if(/hospital|plano de saude|operadora/.test(n))return"hospital";if(/odont|dentista|clinica|medic|estetica|fisio|psicolog|nutri|veterin|laborat|imagem|pet|farmac/.test(n))return"clinica";if(/segur|corret/.test(n))return"seguro";if(/contab|advoc|cartorio|despach/.test(n))return"contabil";if(/loja|comerc|varejo|supermerc|padaria|restaur|distribu|atacad|industr|e-commerce|moda|autope|oficina|escola|academia|salao/.test(n))return"comercio";return"geral"}
-var curKey="";document.addEventListener("simseg",function(e){var k=pick(e.detail||"");if(String(e.detail||"").trim().length<2)k="geral";if(k!==curKey){curKey=k;build(k)}});
-curKey="geral";build("geral");
+
+var COLORS=["#4ff0cf","#35c4ff","#ffc861","#b79cff","#ff8fa3"],STEPS=["Lendo o pedido","Preparando o rascunho","Conferindo as regras da empresa","Finalizando para a revisão"];
+var rooms=[],grid=document.getElementById("rooms"),tm=null,hist=[],reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function mk(d,k){var ag=d.a.split(", ").map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)});return{d:d,ag:ag,i:0,p:(k*17)%45,ph:"work",w:0,ok:false,sp:2+((k*3)%4)*0.8,done:0,el:null}}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+function build(key){DEP=P[key];clearInterval(tm);grid.innerHTML="";hist=[];rooms=DEP.map(mk);
+ rooms.forEach(function(r){var c=el("article","room");var top=el("div","room-top");top.appendChild(el("h3","",r.d.n));r.badge=el("span","badge","IA OPERANDO");top.appendChild(r.badge);c.appendChild(top);
+  var sc=el("div","scene");var ags=el("div","agents");r.ag.slice(0,3).forEach(function(n,j){var a=el("span","av",n.charAt(0));a.style.background=COLORS[j%5];a.title=n;ags.appendChild(a)});sc.appendChild(ags);for(var q=0;q<3;q++)sc.appendChild(el("span","desk"));c.appendChild(sc);
+  var b=el("div","room-body");r.t=el("div","");r.n=el("div","now");r.x=el("div","");r.bar=el("div","bar");r.fill=el("i");r.bar.appendChild(r.fill);r.btn=el("button","","Aprovar");r.btn.type="button";r.btn.hidden=true;r.btn.addEventListener("click",function(){r.ok=true});
+  b.appendChild(r.t);b.appendChild(r.n);b.appendChild(r.x);b.appendChild(r.bar);b.appendChild(r.btn);c.appendChild(b);r.el=c;grid.appendChild(c)});
+ document.getElementById("ev-for").textContent="Exemplo para: "+LABEL[key]+" (muda conforme o ramo escolhido na simulação)";
+ paint();if(!reduce)tm=setInterval(step,700)}
+function paint(){var ws=0,rb=0,wt=0;rooms.forEach(function(r){var task=r.d.c[r.i],nxt=r.d.c[(r.i+1)%r.d.c.length];var waiting=r.ph==="wait";if(waiting)wt++;else{ws++;rb+=Math.min(r.ag.length,3)}
+ r.el.className="room"+(waiting?" waiting":"");r.badge.textContent=waiting?"ESPERANDO VOCÊ":"IA OPERANDO";
+ r.t.innerHTML="";var b1=el("b","","Tarefa: ");r.t.appendChild(b1);r.t.appendChild(document.createTextNode(task[0]+" ("+task[1]+")"));
+ r.n.innerHTML="";r.n.appendChild(el("b","","Executando agora: "));r.n.appendChild(document.createTextNode(waiting?"aguardando a sua aprovação":STEPS[Math.min(3,Math.floor(r.p/25))]));
+ r.x.innerHTML="";r.x.appendChild(el("b","","Próximo: "));r.x.appendChild(document.createTextNode(nxt[0]));
+ r.fill.style.width=Math.round(r.p)+"%";r.btn.hidden=!waiting});
+ document.getElementById("k-salas").textContent=ws;document.getElementById("k-robos").textContent=rb;document.getElementById("k-espera").textContent=wt;
+ var load=Math.round(ws/rooms.length*100);document.getElementById("k-carga").textContent=load+"%";hist.push(load);if(hist.length>20)hist.shift();var sp=document.getElementById("spark");sp.innerHTML="";hist.forEach(function(h){var i=document.createElement("i");i.style.height=Math.max(8,h)+"%";sp.appendChild(i)})}
+function step(){rooms.forEach(function(r){if(r.ph==="wait"){r.w++;if(r.ok||r.w>8){r.ph="work";r.ok=false;r.w=0}return}
+ r.p+=r.sp+Math.random()*2;if(r.p>=55&&r.p<60&&r.i%2===0&&!r.asked){r.asked=true;r.ph="wait";r.w=0}
+ if(r.p>=100){r.p=0;r.asked=false;r.i=(r.i+1)%r.d.c.length}});paint()}
+document.addEventListener("simseg",function(e){var k=pick(e.detail||"");if(String(e.detail||"").trim().length<2)k="geral";if(k!==curKey){curKey=k;build(k)}});
+var curKey="geral";build("geral");
+if(reduce){rooms.forEach(function(r,i){r.p=40+i*10;if(i%2===0)r.ph="wait"});paint()}
 })();
 </script>
 </body>
