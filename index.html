@@ -361,6 +361,8 @@
     .tg { font-style:normal; font-size:.68rem; font-weight:800; white-space:nowrap; padding:1px 6px; border-radius:5px; border:1px solid currentColor; align-self:flex-start; }
     .pp { position:absolute; right:6%; top:2px; font-size:1.15rem; }
     .pw.act .pp { animation:work .7s ease-in-out infinite; }
+    .pw.sup .pn { white-space:normal; font-size:.62rem; }
+    .org .gg { max-width:260px; } .org .gg small { text-align:center; }
     .pw.sup { flex:.8; border-left:2px dashed rgba(255,255,255,.25); padding-left:4px; }
     .pw.sup .pe { filter:none; } .pw.sup .pn { color:#ffc861; font-weight:800; }
     .org { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:14px 0; }
@@ -523,7 +525,7 @@
         <div class="org" aria-label="Quem responde a quem">
           <div class="on"><span>🏛️</span><b>Diretoria</b><small>você decide</small></div>
           <i>⬇</i>
-          <div class="on"><span>🧑‍💼</span><b>Gerente geral</b><small>junta os relatórios</small></div>
+          <div class="on gg"><span>🧑‍💼</span><b>Gerente geral</b><small id="gg">junta os relatórios</small></div>
           <i>⬇</i>
           <div class="on"><span>👔</span><b>Supervisores</b><small>um por departamento</small></div>
           <i>⬇</i>
@@ -733,19 +735,20 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function build(key){DEP=P[key];clearInterval(tm);grid.innerHTML="";hist=[];conc=0;if(feed)feed.innerHTML="";rooms=DEP.map(mk);
  rooms.forEach(function(r){var c=el("article","room");var top=el("div","room-top");r.th=theme(r.d.n);top.appendChild(el("h3","",r.th.s+" "+r.d.n));r.badge=el("span","badge","IA OPERANDO");top.appendChild(r.badge);c.appendChild(top);
   var sc=el("div","scene");r.ws=[];r.bub=el("div","bub");sc.appendChild(r.bub);r.ag.slice(0,3).forEach(function(n,j){var w=el("div","pw");w.appendChild(el("span","pe",EM[j%3]));w.appendChild(el("span","pp",r.th.p[j%3]));w.appendChild(el("span","pd"));w.appendChild(el("span","pn",n));sc.appendChild(w);r.ws.push(w)});
-  var sv=el("div","pw sup");sv.appendChild(el("span","pe","👔"));sv.appendChild(el("span","pp","📋"));sv.appendChild(el("span","pn","Supervisor"));sc.appendChild(sv);c.appendChild(sc);
+  var sv=el("div","pw sup");sv.appendChild(el("span","pe","👔"));sv.appendChild(el("span","pp","📋"));r.svn=el("span","pn","Supervisor");sv.appendChild(r.svn);sc.appendChild(sv);c.appendChild(sc);
   var b=el("div","room-body");r.t=el("div","");r.n=el("div","now");r.x=el("div","");r.bar=el("div","bar");r.fill=el("i");r.bar.appendChild(r.fill);r.btn=el("button","","Aprovar");r.btn.type="button";r.btn.hidden=true;r.btn.addEventListener("click",function(){r.ok=true});
   b.appendChild(r.t);b.appendChild(r.n);b.appendChild(r.x);b.appendChild(r.bar);b.appendChild(r.btn);c.appendChild(b);r.el=c;grid.appendChild(c)});
  document.getElementById("ev-for").textContent="Exemplo para: "+LABEL[key]+" (muda conforme o ramo escolhido na simulação)";
  paint();tm=setInterval(step,800)}
 function now(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 var conc=0,feed=document.getElementById("feed");
-function log(txt,cls){var li=document.createElement("li");if(cls)li.className=cls;li.textContent=now()+"  "+txt;feed.insertBefore(li,feed.firstChild);while(feed.children.length>6)feed.removeChild(feed.lastChild)}
+function log(txt,cls){var g=document.getElementById("gg");if(g&&cls!=="you")g.textContent=cls==="ok"?"recebi o relatório: "+txt:"avisei a Diretoria. "+txt;var li=document.createElement("li");if(cls)li.className=cls;li.textContent=now()+"  "+txt;feed.insertBefore(li,feed.firstChild);while(feed.children.length>6)feed.removeChild(feed.lastChild)}
 function paint(){var ws=0,rb=0,wt=0;rooms.forEach(function(r){var task=r.d.c[r.i],nxt=r.d.c[(r.i+1)%r.d.c.length];var waiting=r.ph==="wait";if(waiting)wt++;else{ws++;rb+=Math.min(r.ag.length,3)}
  r.el.className="room"+(waiting?" waiting":"")+(r.flash>0?" approved":"");r.badge.textContent=r.flash>0?"APROVADO POR VOCÊ":(waiting?"ESPERANDO VOCÊ":"IA OPERANDO");
  var N=r.d.c.length,nw=r.ws.length,ai=0,f=false;r.ws.forEach(function(w,j){if(!f&&nz(r.ag[j])===nz(task[1])){ai=j;f=true}});if(!f)ai=r.i%nw;
  r.ws.forEach(function(w,j){w.className="pw"+(j===ai?(waiting?" ask":" act"):"")});
  var who=r.th.c?"Atendendo "+CL[(r.i+rooms.indexOf(r))%6]+": ":"";
+ r.svn.textContent=r.flash>0?"Supervisor: reportou ✔":waiting?"Supervisor: conferiu, avisou a Diretoria":"Supervisor: acompanhando";
  r.bub.textContent=r.flash>0?"✔ Aprovado! Obrigado.":waiting?"✋ Pronto! Preciso do seu ok. "+who+task[0]:r.th.p[ai%3]+" "+who+task[0];
  r.t.innerHTML="";r.t.appendChild(el("b","","Tarefas de hoje: "));r.t.appendChild(document.createTextNode(N+" no total · "+r.i+" feita"+(r.i===1?"":"s")+" · 1 em andamento · "+(N-r.i-1)+" na fila"));
  r.n.innerHTML="";r.n.appendChild(el("b","","Agora: "));r.n.appendChild(document.createTextNode(r.flash>0?"aprovado, seguindo para a execução":waiting?"pronto, aguardando a sua aprovação":STEPS[Math.min(3,Math.floor(r.p/25))]));
