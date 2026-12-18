@@ -371,6 +371,26 @@
     .org i { font-style:normal; color:var(--cyan); transform:rotate(-90deg); }
     .tl li.act { color:#fff; font-weight:700; }
     .tl li.ask { color:#ffc861; font-weight:700; }
+    .ev .wrap { width:min(1560px,calc(100% - 40px)); }
+    @media (min-width:1400px) { .of-grid { grid-template-columns:repeat(5,1fr); } }
+    @media (min-width:900px) and (max-width:1399px) { .of-grid { grid-template-columns:repeat(3,1fr); } }
+    .scene.hasimg { background-size:cover; background-position:center; height:190px; }
+    .scene.hasimg .pw { display:none; }
+    .pw.sup { display:none; }
+    .scene.hasimg .bub { top:auto; bottom:6px; }
+    .orgtree { display:grid; justify-items:center; gap:6px; margin:14px 0; }
+    .orgtree .on { display:flex; align-items:center; gap:8px; padding:7px 18px; border:1px solid rgba(53,196,255,.55); border-radius:10px; background:rgba(8,32,56,.9); }
+    .orgtree .on span { font-size:1.3rem; } .orgtree .on small { color:var(--muted); font-size:.72rem; }
+    .orgtree .gg { max-width:420px; } .orgtree .on b { color:#fff; }
+    .orgtree .ln { width:2px; height:12px; background:var(--cyan); }
+    .sups { display:none; width:100%; grid-template-columns:repeat(var(--n,5),1fr); gap:14px; border-top:2px solid var(--cyan); padding-top:10px; margin-top:6px; }
+    .sups .sp { justify-self:center; font-size:.82rem; font-weight:700; padding:5px 14px; border:1px solid rgba(53,196,255,.55); border-radius:9px; background:rgba(8,32,56,.9); }
+    @media (min-width:1400px) { .sups { display:grid; } }
+    .eqw { display:grid; gap:4px; margin:2px 0; }
+    .eqr { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:.8rem; }
+    .pill { font-size:.66rem; font-weight:800; padding:2px 9px; border-radius:99px; border:1px solid currentColor; white-space:nowrap; }
+    .pill.g { color:#4ff0cf; background:rgba(79,240,207,.1); } .pill.w { color:#ffc861; background:rgba(255,200,97,.12); } .pill.d { color:#9bb4cc; }
+    .room-body button { width:100%; padding:10px; font-size:.95rem; }
   </style>
 </head>
 <body>
@@ -522,14 +542,11 @@
         </div>
         <ol class="legend"><li><b>Cada quadro é um departamento</b> da empresa.</li><li><b>Verde, "IA operando":</b> os funcionários virtuais estão fazendo a tarefa sozinhos.</li><li><b>Amarelo, "esperando você":</b> a tarefa está pronta e só segue se você disser sim. Clique em <b>Aprovar</b>.</li></ol>
         <p class="ev-agents"><strong id="ev-for"></strong></p>
-        <div class="org" aria-label="Quem responde a quem">
+        <div class="orgtree" aria-label="Quem responde a quem">
           <div class="on"><span>🏛️</span><b>Diretoria</b><small>você decide</small></div>
-          <i>⬇</i>
-          <div class="on gg"><span>🧑‍💼</span><b>Gerente geral</b><small id="gg">junta os relatórios</small></div>
-          <i>⬇</i>
-          <div class="on"><span>👔</span><b>Supervisores</b><small>um por departamento</small></div>
-          <i>⬇</i>
-          <div class="on"><span>👩‍💻</span><b>Funcionários virtuais</b><small>fazem as tarefas</small></div>
+          <i class="ln"></i>
+          <div class="on gg"><span>🧑‍💼</span><b>Gerente Geral</b><small id="gg">junta os relatórios</small></div>
+          <div class="sups" id="sups"></div>
         </div>
         <div class="of-grid" id="rooms"></div>
         <div class="feed" aria-live="polite"><h3>Atividade ao vivo <span id="k-conc">0 concluídas</span></h3><ul id="feed"></ul></div>
@@ -729,15 +746,17 @@ var COLORS=["#4ff0cf","#35c4ff","#ffc861","#b79cff","#ff8fa3"],STEPS=["Lendo o p
 var EM=["👩‍💼","👨‍💻","🧑‍💼"],CL=["Ana Lima","Carlos Souza","Marta Reis","João Pereira","Paula Alves","Rui Matos"];
 function theme(name){var n=nz(name),T=[[/recep|agenda/,"🛎️",["📞","🗓️","💻"],1],[/atend/,"🎧",["🎧","🎤","💬"],1],[/fatur|financ|conta|obrig|confer/,"🧾",["🧾","💰","🧮"],0],[/cobr/,"💵",["📞","🧾","💰"],1],[/supri|estoq|cotac|compra/,"📦",["📦","🚚","📋"],0],[/vend|renov/,"🤝",["📈","📞","🤝"],1],[/market/,"📣",["📣","🎨","📱"],0],[/dire|gest|assist/,"🏛️",["📊","🗂️","☎️"],0]];
  for(var i=0;i<T.length;i++)if(T[i][0].test(n))return{s:T[i][1],p:T[i][2],c:T[i][3]};return{s:"💼",p:["💻","📋","☎️"],c:0}}
+function slugOf(name){var n=nz(name);return /recep|agenda/.test(n)?"recepcao":/atend/.test(n)?"atendimento":/fatur|financ|conta|obrig|confer|cobr/.test(n)?"faturamento":/supri|estoq|cotac|compra/.test(n)?"suprimentos":/dire|gest|assist/.test(n)?"direcao":/vend|renov/.test(n)?"vendas":/market/.test(n)?"marketing":"geral"}
 var rooms=[],grid=document.getElementById("rooms"),tm=null,hist=[],reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function mk(d,k){var ag=d.a.split(", ").map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)});return{d:d,ag:ag,i:0,p:(k*17)%45,ph:"work",w:0,ok:false,sp:2+((k*3)%4)*0.8,done:0,el:null}}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
-function build(key){DEP=P[key];clearInterval(tm);grid.innerHTML="";hist=[];conc=0;if(feed)feed.innerHTML="";rooms=DEP.map(mk);
+function build(key){DEP=P[key];clearInterval(tm);grid.innerHTML="";var sp0=document.getElementById("sups");sp0.innerHTML="";sp0.style.setProperty("--n",P[key].length);P[key].forEach(function(){sp0.appendChild(el("span","sp","🛡️ Supervisor"))});hist=[];conc=0;if(feed)feed.innerHTML="";rooms=DEP.map(mk);
  rooms.forEach(function(r){var c=el("article","room");var top=el("div","room-top");r.th=theme(r.d.n);top.appendChild(el("h3","",r.th.s+" "+r.d.n));r.badge=el("span","badge","IA OPERANDO");top.appendChild(r.badge);c.appendChild(top);
   var sc=el("div","scene");r.ws=[];r.bub=el("div","bub");sc.appendChild(r.bub);r.ag.slice(0,3).forEach(function(n,j){var w=el("div","pw");w.appendChild(el("span","pe",EM[j%3]));w.appendChild(el("span","pp",r.th.p[j%3]));w.appendChild(el("span","pd"));w.appendChild(el("span","pn",n));sc.appendChild(w);r.ws.push(w)});
-  var sv=el("div","pw sup");sv.appendChild(el("span","pe","👔"));sv.appendChild(el("span","pp","📋"));r.svn=el("span","pn","Supervisor");sv.appendChild(r.svn);sc.appendChild(sv);c.appendChild(sc);
+  var sv=el("div","pw sup");sv.appendChild(el("span","pe","👔"));sv.appendChild(el("span","pp","📋"));r.svn=el("span","pn","Supervisor");sv.appendChild(r.svn);sc.appendChild(sv);var im=new Image();im.onload=function(){sc.style.backgroundImage="url("+im.src+")";sc.classList.add("hasimg")};im.src="assets/cena-"+slugOf(r.d.n)+".webp";c.appendChild(sc);
   var b=el("div","room-body");r.t=el("div","");r.n=el("div","now");r.x=el("div","");r.bar=el("div","bar");r.fill=el("i");r.bar.appendChild(r.fill);r.btn=el("button","","Aprovar");r.btn.type="button";r.btn.hidden=true;r.btn.addEventListener("click",function(){r.ok=true});
-  b.appendChild(r.t);b.appendChild(r.n);b.appendChild(r.x);b.appendChild(r.bar);b.appendChild(r.btn);c.appendChild(b);r.el=c;grid.appendChild(c)});
+  r.eq=el("div","eqw");r.eq.appendChild(el("b","","Equipe:"));r.eqp=[];r.ag.slice(0,3).concat(["Supervisor"]).forEach(function(nm,j){var row=el("div","eqr");row.appendChild(el("span","en",nm));var pl=el("span","pill","");row.appendChild(pl);r.eq.appendChild(row);r.eqp.push(pl)});
+  b.appendChild(r.eq);b.appendChild(r.t);b.appendChild(r.n);b.appendChild(r.x);b.appendChild(r.bar);b.appendChild(r.btn);c.appendChild(b);r.el=c;grid.appendChild(c)});
  document.getElementById("ev-for").textContent="Exemplo para: "+LABEL[key]+" (muda conforme o ramo escolhido na simulação)";
  paint();tm=setInterval(step,800)}
 function now(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
@@ -748,6 +767,7 @@ function paint(){var ws=0,rb=0,wt=0;rooms.forEach(function(r){var task=r.d.c[r.i
  var N=r.d.c.length,nw=r.ws.length,ai=0,f=false;r.ws.forEach(function(w,j){if(!f&&nz(r.ag[j])===nz(task[1])){ai=j;f=true}});if(!f)ai=r.i%nw;
  r.ws.forEach(function(w,j){w.className="pw"+(j===ai?(waiting?" ask":" act"):"")});
  var who=r.th.c?"Atendendo "+CL[(r.i+rooms.indexOf(r))%6]+": ":"";
+ r.eqp.forEach(function(pl,j){var st,cl;if(j<nw){if(j===ai){st=r.flash>0?"Aprovado":waiting?"Aguardando":"Trabalhando";cl=waiting?"w":"g"}else{st="Disponível";cl="d"}}else{st=r.flash>0?"Reportou ✔":waiting?"Conferiu":"Acompanhando";cl="d"}pl.textContent=st;pl.className="pill "+cl});
  r.svn.textContent=r.flash>0?"Supervisor: reportou ✔":waiting?"Supervisor: conferiu, avisou a Diretoria":"Supervisor: acompanhando";
  r.bub.textContent=r.flash>0?"✔ Aprovado! Obrigado.":waiting?"✋ Pronto! Preciso do seu ok. "+who+task[0]:r.th.p[ai%3]+" "+who+task[0];
  r.t.innerHTML="";r.t.appendChild(el("b","","Tarefas de hoje: "));r.t.appendChild(document.createTextNode(N+" no total · "+r.i+" feita"+(r.i===1?"":"s")+" · 1 em andamento · "+(N-r.i-1)+" na fila"));
