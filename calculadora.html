@@ -26,6 +26,9 @@
     :focus-visible { outline:3px solid #fff; outline-offset:3px; }
     #erro { color:var(--warn); margin:12px 0 0; }
     #conta { font-size:1.2rem; font-weight:700; margin:18px 0 4px; }
+    #comparacao { list-style:none; margin:0 0 8px; padding:0; font-size:1.1rem; }
+    #comparacao li { margin:4px 0; }
+    #comparacao li:last-child { color:#4dff7f; font-weight:800; }
   </style>
 </head>
 <body>
@@ -66,11 +69,18 @@
       <label for="minutos">Quantos minutos leva cada vez?</label>
       <input id="minutos" type="text" inputmode="decimal" maxlength="7" placeholder="Ex.: 15" aria-describedby="erro">
 
+      <label for="parte">Quanto dessa rotina o robô faria? (%, você escolhe)</label>
+      <input id="parte" type="text" inputmode="decimal" maxlength="3" value="50" aria-describedby="erro">
+
+      <label for="hora">Quanto custa a hora de quem faz? (R$, se quiser)</label>
+      <input id="hora" type="text" inputmode="decimal" maxlength="7" placeholder="Ex.: 25" aria-describedby="erro">
+
       <p id="erro" role="alert"></p>
-      <button class="btn btn-line" type="submit">Ver a conta</button>
+      <button class="btn btn-line" type="submit">Ver quanto economizo</button>
 
       <div aria-live="polite">
         <p id="conta"></p>
+        <ul id="comparacao"></ul>
         <small id="formula"></small>
       </div>
       <a id="zap" class="btn btn-green" target="_blank" rel="noopener noreferrer" hidden>Abrir o resumo no WhatsApp</a>
@@ -101,6 +111,18 @@ function textoHoras(h) {
   return numero(r) + (r < 2 ? " hora" : " horas");
 }
 
+const reais = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+// antes, depois e economia; "parte" (%) e o custo da hora sao do cliente (simulacao, nunca promessa)
+function comparar(horas, parte, hora) {
+  const depois = horas * (1 - parte / 100), ganho = horas - depois;
+  const valor = h => hora ? " (" + reais(h * hora) + ")" : "";
+  const vezes = depois > 0 ? ", " + numero(Math.round(horas / depois * 10) / 10) + " vezes menos tempo" : "";
+  return ["Hoje: " + textoHoras(horas) + " por mês" + valor(horas),
+    "Com o robô: " + textoHoras(depois) + " por mês" + valor(depois),
+    "Economia: " + textoHoras(ganho) + " por mês" + valor(ganho) + vezes];
+}
+
 function montarMensagem(ramo, rotina, vezes, minutos) {
   return [
     "Olá! Montei um pedido de orçamento no site e quero a análise gratuita.",
@@ -120,6 +142,8 @@ function autoteste() {
     console.assert(lerNumero(ruim, 1, 100) === null, "deveria recusar: " + ruim);
   console.assert(Math.abs(horasPorMes(20, 15) - 21.5) < 1e-9, "conta");
   console.assert(textoHoras(21.5) === "21,5 horas" && textoHoras(1) === "1 hora", "texto das horas");
+  console.assert(comparar(20, 50)[2] === "Economia: 10 horas por mês, 2 vezes menos tempo", "comparação");
+  console.assert(comparar(20, 100)[1].startsWith("Com o robô: 0 hora"), "tudo automatizado");
   const url = linkWhatsApp(montarMensagem("Clínica", "A & B", 20, 15));
   console.assert(url.startsWith("https://wa.me/5511958007085?text=") && url.includes("A%20%26%20B") && url.includes("21%2C5%20horas"), "link");
 }
@@ -128,7 +152,7 @@ autoteste();
 if (typeof document !== "undefined") {
   const $ = id => document.getElementById(id);
   const limpar = () => {
-    $("erro").textContent = $("conta").textContent = $("formula").textContent = "";
+    $("erro").textContent = $("conta").textContent = $("formula").textContent = $("comparacao").textContent = "";
     $("zap").hidden = true;
     $("zap").removeAttribute("href");
     for (const c of $("form").querySelectorAll("select, input")) c.removeAttribute("aria-invalid");
@@ -140,7 +164,11 @@ if (typeof document !== "undefined") {
     const ramo = $("ramo").value, rotina = $("rotina").value;
     const vezes = lerNumero($("vezes").value, 1, 1000);
     const minutos = lerNumero($("minutos").value, 1, 480);
+    const parte = lerNumero($("parte").value, 1, 100);
+    const custo = $("hora").value.trim(), hora = custo ? lerNumero(custo, 1, 10000) : 0;
     const erros = [
+      [parte === null, "parte", "Parte do robô: digite um número de 1 a 100."],
+      [hora === null, "hora", "Custo da hora: digite um número de 1 a 10000, sem ponto de milhar."],
       [!ramo, "ramo", "Escolha o seu ramo."],
       [!rotina, "rotina", "Escolha a rotina."],
       [vezes === null, "vezes", "Vezes por semana: digite um número de 1 a 1000, sem ponto de milhar."],
@@ -152,9 +180,12 @@ if (typeof document !== "undefined") {
       $(erros[0][1]).focus();
       return;
     }
-    $("conta").textContent = "Hoje essa rotina toma cerca de " + textoHoras(horasPorMes(vezes, minutos)) + " por mês.";
-    $("formula").textContent = "Conta: " + numero(vezes) + " vezes por semana × " + numero(minutos) + " minutos × 4,3 semanas ÷ 60.";
-    $("zap").href = linkWhatsApp(montarMensagem(ramo, rotina, vezes, minutos));
+    const linhas = comparar(horasPorMes(vezes, minutos), parte, hora);
+    $("conta").textContent = "Comparação por mês";
+    $("comparacao").replaceChildren(...linhas.map(t => Object.assign(document.createElement("li"), { textContent: t })));
+    $("formula").textContent = "Conta: " + numero(vezes) + " vezes por semana × " + numero(minutos) + " minutos × 4,3 semanas ÷ 60. " +
+      "Simulação com os seus números, considerando o robô fazendo " + numero(parte) + "% da rotina. Não é promessa: o resultado real a gente mede na análise gratuita.";
+    $("zap").href = linkWhatsApp(montarMensagem(ramo, rotina, vezes, minutos) + "\nNa simulação: " + linhas[2] + ".");
     $("zap").hidden = false;
   });
 }
