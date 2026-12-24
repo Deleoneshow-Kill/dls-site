@@ -427,6 +427,11 @@
     .fx-no.feito { border-color:#2ecc71; } .fx-no.falta { border-color:#ff4d4d; } .fx-no.trava { border-color:#ffd166; }
     .fx-no.agora { border-color:#4dc3ff; animation:fx-pisca .9s ease-in-out infinite alternate; }
     @keyframes fx-pisca { from { box-shadow:0 0 12px #4dc3ff; } to { box-shadow:0 0 0 #4dc3ff; } }
+    .fx-no.agora { border-width:3px; background:rgba(77,195,255,.22); } .fx-no.fim { border-width:3px; animation:fx-fim .9s ease-in-out infinite alternate; }
+    @keyframes fx-pisca { from { box-shadow:0 0 18px #4dc3ff; background:rgba(77,195,255,.4); } to { box-shadow:0 0 0 #4dc3ff; background:transparent; } }
+    @keyframes fx-fim { from { box-shadow:0 0 18px #2ecc71; background:rgba(46,204,113,.4); } to { box-shadow:0 0 0 #2ecc71; background:transparent; } }
+    /* pedido do dono: pisca mesmo com animações reduzidas; só brilho, lento, sem movimento */
+    @media (prefers-reduced-motion:reduce) { .fx .fx-no.agora { animation:fx-pisca .9s ease-in-out infinite alternate !important; } .fx .fx-no.fim { animation:fx-fim .9s ease-in-out infinite alternate !important; } }
     .fx li.feito { color:#5fe39a; } .fx li.falta { color:#ff7b7b; } .fx li.agora { color:#6fd0ff; font-weight:700; }
     @media (prefers-reduced-motion: reduce) { .ev * { animation:none !important; transition:none !important; } }
   </style>
@@ -857,32 +862,35 @@ var curKey="hospital";evSeg.value="Hospital";build("hospital"); // abre no exemp
 </script>
 <script>
 (function(){
-// cartão: [título, departamento, automático, [[equipe, tarefa, robô e modelo]]]
+// cartão: [título, departamento, automático, pedido que chegou, [[equipe, tarefa, robô, o que acontece no negócio]]]
 var BASE=[
-["Confirmar as consultas de amanhã","Agenda",true,[["Confirmação","Ler a agenda de exemplo","Robô Agenda · modelo leve"],["Confirmação","Enviar os lembretes","Robô Mensagens · modelo leve"],["Conferência","Anotar quem confirmou","Robô Agenda · modelo leve"]]],
-["Responder um pedido de orçamento","Atendimento",false,[["Triagem","Entender o pedido","Robô Triador · modelo leve"],["Redação","Escrever a resposta","Robô Redator · modelo médio"],["Redação","Revisar o texto","Robô Revisor · modelo avançado"]]],
-["Lembrar um pagamento em aberto","Financeiro",false,[["Conferência","Conferir o vencimento","Robô Conferente · modelo médio"],["Cobrança","Preparar o lembrete","Robô Cobrança · modelo leve"],["Cobrança","Registrar o envio","Robô Cobrança · modelo leve"]]],
-["Publicar o aviso de horário de feriado","Marketing",false,[["Criação","Escrever o aviso","Robô Redator · modelo médio"],["Criação","Montar a imagem","Robô Designer · modelo avançado"],["Publicação","Agendar a postagem","Robô Postagens · modelo leve"]]]];
-function novo(b){return{t:b[0],d:b[1],p:b[3],i:0,st:b[2]?"run":"ask"}}
+["Confirmar as consultas de amanhã","Agenda",true,"É fim de dia e as consultas de amanhã precisam ser confirmadas.",[["Confirmação","Ler a agenda","Robô Agenda","Pegando a lista de pacientes marcados para amanhã."],["Confirmação","Enviar os lembretes","Robô Mensagens","Enviando a cada paciente o horário e o pedido de confirmação."],["Conferência","Anotar quem confirmou","Robô Agenda","Marcando na agenda quem vem e separando quem não respondeu."]]],
+["Responder um pedido de orçamento","Atendimento",false,"Um paciente pediu o orçamento de um tratamento.",[["Triagem","Entender o pedido","Robô Triador","Identificando o tratamento que o paciente quer."],["Redação","Escrever a resposta","Robô Redator","Montando a resposta com as informações da clínica."],["Redação","Revisar o texto","Robô Revisor","Conferindo a resposta antes de ela seguir para o paciente."]]],
+["Lembrar um pagamento em aberto","Financeiro",false,"Há um pagamento que passou da data.",[["Conferência","Conferir o vencimento","Robô Conferente","Verificando se o pagamento continua em aberto."],["Cobrança","Preparar o lembrete","Robô Cobrança","Escrevendo um lembrete educado, com o valor e a data."],["Cobrança","Registrar o envio","Robô Cobrança","Anotando quando o lembrete saiu, para não cobrar em dobro."]]],
+["Publicar o aviso de horário de feriado","Marketing",false,"O feriado está chegando e os pacientes precisam saber o horário.",[["Criação","Escrever o aviso","Robô Redator","Escrevendo os dias e horários de funcionamento."],["Criação","Montar a imagem","Robô Designer","Colocando o aviso numa arte da clínica."],["Publicação","Agendar a postagem","Robô Postagens","Marcando o dia e a hora em que o aviso vai ao ar."]]]];
+// parada: -2 pedido chegou, -1 departamento, 0..n-1 tarefas, n concluído
+function novo(b){return{t:b[0],d:b[1],ped:b[3],p:b[4],i:-2,st:b[2]?"run":"ask"}}
 function decide(c,sim){if(c.st==="ask")c.st=sim?"run":"no";return c}
 function avanca(c){if(c.st==="run"&&++c.i>=c.p.length)c.st="done";return c}
 // autoteste
-(function(){var a=novo(["a","d",false,[[],[]]]);console.assert(avanca(a).i===0,"não anda sem o Sim");console.assert(avanca(decide(a,true)).i===1&&a.st==="run","anda após o Sim");console.assert(avanca(a).st==="done"&&avanca(a).i===2,"termina e para");console.assert(decide(novo(["n","d",false,[[]]]),false).st==="no","Não encerra")})();
+(function(){var a=novo(["a","d",false,"p",[[],[]]]);console.assert(avanca(a).i===-2,"não anda sem o Sim");console.assert(avanca(decide(a,true)).i===-1&&a.st==="run","anda após o Sim");avanca(avanca(a));console.assert(avanca(a).st==="done"&&avanca(a).i===2,"termina e para");console.assert(decide(novo(["n","d",false,"p",[[]]]),false).st==="no","Não encerra")})();
 var grid=document.getElementById("fx-grid"),cs=[],els=[];
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 function no(cls,txt){var d=el("div","fx-no "+cls);d.appendChild(el("b","",txt));return d}
-function desenha(k){var c=cs[k],box=els[k],n=c.p.length,cur=c.st==="run"?c.p[c.i]:null;box.textContent="";
+function desenha(k){var c=cs[k],box=els[k],n=c.p.length,i=c.i,run=c.st==="run",cur=run&&i>=0?c.p[i]:null;box.textContent="";
+ function cls(p){return c.st==="done"||i>p?"feito":run&&i===p?"agora":"falta"}
+ function parada(p,titulo,texto){var d=no(cls(p),titulo);if(texto&&cls(p)!=="falta")d.appendChild(el("div","",texto));return d}
  box.appendChild(el("h4","",c.t));
- box.appendChild(el("span","",c.st==="ask"?"✋ Precisa de você · "+c.d:c.st==="no"?"Você disse não. Nada foi feito.":c.st==="done"?"✅ Pronto · "+c.d+" · "+n+" de "+n+" tarefas":"Etapa "+(c.i+1)+" de "+n+" · "+c.d+" · equipe "+cur[0]));
+ box.appendChild(el("span","",c.st==="ask"?"✋ Precisa de você · "+c.d:c.st==="no"?"Você disse não. Nada foi feito.":c.st==="done"?"✅ Pronto · "+c.d:i===-2?"Pedido chegando":i===-1?"Indo para o departamento de "+c.d:"Agora com a equipe de "+cur[0]));
  if(c.st==="no")return;
- if(c.st==="ask"){var bts=el("div","fx-bts");[["Sim, pode",true],["Não",false]].forEach(function(o){var b=el("button","",o[0]);b.type="button";b.setAttribute("aria-label",o[0]+": "+c.t);b.onclick=function(){decide(c,o[1]);desenha(k);resumo();box.focus()};bts.appendChild(b)});box.appendChild(bts);return}
- var org=el("div","");org.appendChild(no("feito","📩 Pedido chegou"));org.appendChild(no("feito","🏢 Departamento: "+c.d));
+ if(c.st==="ask"){box.appendChild(el("span","",c.ped));var bts=el("div","fx-bts");[["Sim, pode",true],["Não",false]].forEach(function(o){var b=el("button","",o[0]);b.type="button";b.setAttribute("aria-label",o[0]+": "+c.t);b.onclick=function(){decide(c,o[1]);desenha(k);resumo();box.focus()};bts.appendChild(b)});box.appendChild(bts);return}
+ var org=el("div","");org.appendChild(parada(-2,"📩 Pedido chegou",c.ped));org.appendChild(parada(-1,"🏢 Departamento: "+c.d,"O pedido foi para "+c.d+", que escolhe a equipe."));
  var eqs=[];c.p.forEach(function(t){if(eqs.indexOf(t[0])<0)eqs.push(t[0])});
- eqs.forEach(function(q){var ts=c.p.map(function(t,j){return{t:t,j:j}}).filter(function(x){return x.t[0]===q}),atual=cur&&cur[0]===q,feita=ts.every(function(x){return x.j<c.i});
-  var d=no(atual?"agora":feita?"feito":"falta","👥 Equipe "+q+(atual?" · agora: "+cur[1]:"")),ul=el("ul","");
-  ts.forEach(function(x){var s=x.j<c.i?["feito","Pronta"]:cur&&x.j===c.i?["agora","Fazendo agora"]:["falta","Pendente"];ul.appendChild(el("li",s[0],s[1]+": "+x.t[1]+" ("+x.t[2]+")"))});
+ eqs.forEach(function(q){var ts=c.p.map(function(t,j){return{t:t,j:j}}).filter(function(x){return x.t[0]===q}),atual=cur&&cur[0]===q,feita=ts.every(function(x){return c.st==="done"||x.j<i});
+  var d=no(atual?"agora":feita?"feito":"falta","👥 Equipe "+q),ul=el("ul","");
+  ts.forEach(function(x){var e=cls(x.j),li=el("li",e,(e==="feito"?"Pronto: ":e==="agora"?"Fazendo agora: ":"A fazer: ")+x.t[1]+" · "+x.t[2]);if(e!=="falta")li.appendChild(el("div","",x.t[3]));ul.appendChild(li)});
   d.appendChild(ul);org.appendChild(d)});
- org.appendChild(no(c.st==="done"?"feito":"falta",c.st==="done"?"✅ Concluído":"Conclusão: pendente"));box.appendChild(org)}
+ org.appendChild(no(c.st==="done"?"feito fim":"falta",c.st==="done"?"✅ Concluído":"Conclusão: pendente"));box.appendChild(org)}
 function resumo(){var q={run:0,ask:0,done:0,no:0};cs.forEach(function(c){q[c.st]++});document.getElementById("fx-resumo").textContent="Em andamento: "+q.run+" · Esperando você: "+q.ask+" · Prontas: "+q.done+(q.no?" · Recusadas: "+q.no:"")}
 function reinicia(){cs=BASE.map(novo);els=[];grid.textContent="";cs.forEach(function(c,k){var a=el("article","fx-card");a.tabIndex=-1;els.push(a);grid.appendChild(a);desenha(k)});resumo()}
 document.getElementById("fx-re").onclick=reinicia;
