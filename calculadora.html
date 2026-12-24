@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monte seu pedido de orçamento | De Leão Digital Solutions</title>
+  <style>
+    :root { color-scheme: dark; --bg:#030a1c; --panel:#06122b; --line:rgba(64,150,255,.42); --muted:#c3d0e8; --cyan:#35c4ff; --warn:#ffc27a;
+      --glow:0 0 18px rgba(40,140,255,.35), inset 0 0 22px rgba(30,110,255,.12); }
+    * { box-sizing: border-box; }
+    body { margin:0; min-width:320px; color:#fff; background:var(--bg); font:16px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; }
+    main { width:min(640px, calc(100% - 32px)); margin:32px auto; }
+    h1 { font-size:clamp(1.5rem,5vw,2rem); margin:0 0 8px; }
+    .cy { color:var(--cyan); }
+    p { margin:0 0 12px; }
+    .muted, small { color:var(--muted); }
+    .card { padding:20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--glow); }
+    label { display:block; margin:14px 0 4px; font-weight:700; }
+    label:first-child { margin-top:0; }
+    select, input { width:100%; min-height:46px; padding:0 12px; font:inherit; color:#fff; background:var(--bg); border:1px solid var(--line); border-radius:9px; }
+    [aria-invalid="true"] { border-color:var(--warn); }
+    .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; margin-top:18px; padding:8px 20px; border-radius:9px; font:inherit; font-weight:700; color:#fff; text-align:center; text-decoration:none; cursor:pointer; }
+    .btn-line { background:var(--panel); border:1.5px solid var(--cyan); }
+    .btn-green { background:linear-gradient(180deg,#0e8328,#0a6a1f); border:1.5px solid #4dff7f; }
+    [hidden] { display:none; }
+    :focus-visible { outline:3px solid #fff; outline-offset:3px; }
+    #erro { color:var(--warn); margin:12px 0 0; }
+    #conta { font-size:1.2rem; font-weight:700; margin:18px 0 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <section aria-labelledby="titulo">
+    <p><a class="cy" href="./">← Voltar ao site</a></p>
+    <h1 id="titulo">Monte seu pedido de <span class="cy">orçamento</span></h1>
+    <p>Conte qual rotina toma mais tempo hoje. A análise é gratuita, e o preço é definido depois de estudarmos a situação de cada cliente.</p>
+
+    <form id="form" class="card" novalidate autocomplete="off">
+      <label for="ramo">Qual é o seu ramo?</label>
+      <select id="ramo">
+        <option value="">Escolha...</option>
+        <option>Escritório contábil</option>
+        <option>Corretora de seguros</option>
+        <option>Distribuidora</option>
+        <option>Comércio</option>
+        <option>Clínica</option>
+        <option>Outro ramo</option>
+      </select>
+
+      <label for="rotina">Qual rotina toma mais tempo?</label>
+      <select id="rotina">
+        <option value="">Escolha...</option>
+        <option>Responder clientes e tirar dúvidas</option>
+        <option>Marcar e confirmar horários</option>
+        <option>Fazer orçamentos e propostas</option>
+        <option>Digitar ou copiar dados de um lugar para outro</option>
+        <option>Conferir documentos, notas ou planilhas</option>
+        <option>Fazer cobranças</option>
+        <option>Montar relatórios</option>
+        <option>Outra rotina</option>
+      </select>
+
+      <label for="vezes">Quantas vezes por semana ela acontece?</label>
+      <input id="vezes" type="text" inputmode="decimal" maxlength="7" placeholder="Ex.: 20" aria-describedby="erro">
+
+      <label for="minutos">Quantos minutos leva cada vez?</label>
+      <input id="minutos" type="text" inputmode="decimal" maxlength="7" placeholder="Ex.: 15" aria-describedby="erro">
+
+      <p id="erro" role="alert"></p>
+      <button class="btn btn-line" type="submit">Ver a conta</button>
+
+      <div aria-live="polite">
+        <p id="conta"></p>
+        <small id="formula"></small>
+      </div>
+      <a id="zap" class="btn btn-green" target="_blank" rel="noopener noreferrer" hidden>Abrir o resumo no WhatsApp</a>
+    </form>
+
+    <p class="muted" style="margin-top:14px">A mensagem vai pelo WhatsApp e só é enviada quando você tocar em enviar. Esta página não guarda nada. Não escreva dados pessoais, seus, de clientes ou de pacientes.</p>
+    <noscript><p>Para fazer a conta, ative o JavaScript ou fale pelo WhatsApp (11) 95800-7085.</p></noscript>
+  </section>
+</main>
+<script>
+"use strict";
+const SEMANAS_POR_MES = 4.3;
+
+// Aceita "15" ou "2,5"; recusa "1.000", "1e3", negativos e vazio.
+function lerNumero(texto, min, max) {
+  const t = String(texto).trim();
+  if (!/^\d+([.,]\d{1,2})?$/.test(t)) return null;
+  const n = Number(t.replace(",", "."));
+  return n >= min && n <= max ? n : null;
+}
+
+const horasPorMes = (vezes, minutos) => vezes * minutos * SEMANAS_POR_MES / 60;
+
+const numero = n => n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+function textoHoras(h) {
+  const r = Math.round(h * 10) / 10;
+  return numero(r) + (r < 2 ? " hora" : " horas");
+}
+
+function montarMensagem(ramo, rotina, vezes, minutos) {
+  return [
+    "Olá! Montei um pedido de orçamento no site e quero a análise gratuita.",
+    "Ramo: " + ramo,
+    "Rotina que mais toma tempo: " + rotina,
+    "Vezes por semana: " + numero(vezes),
+    "Minutos cada vez: " + numero(minutos),
+    "Pela conta, hoje essa rotina toma cerca de " + textoHoras(horasPorMes(vezes, minutos)) + " por mês."
+  ].join("\n");
+}
+
+const linkWhatsApp = msg => "https://wa.me/5511958007085?text=" + encodeURIComponent(msg);
+
+function autoteste() {
+  console.assert(lerNumero("2,5", 1, 100) === 2.5, "vírgula");
+  for (const ruim of ["", " ", "0", "-3", "abc", "1.000", "1e3", "101"])
+    console.assert(lerNumero(ruim, 1, 100) === null, "deveria recusar: " + ruim);
+  console.assert(Math.abs(horasPorMes(20, 15) - 21.5) < 1e-9, "conta");
+  console.assert(textoHoras(21.5) === "21,5 horas" && textoHoras(1) === "1 hora", "texto das horas");
+  const url = linkWhatsApp(montarMensagem("Clínica", "A & B", 20, 15));
+  console.assert(url.startsWith("https://wa.me/5511958007085?text=") && url.includes("A%20%26%20B") && url.includes("21%2C5%20horas"), "link");
+}
+autoteste();
+
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const limpar = () => {
+    $("erro").textContent = $("conta").textContent = $("formula").textContent = "";
+    $("zap").hidden = true;
+    $("zap").removeAttribute("href");
+    for (const c of $("form").querySelectorAll("select, input")) c.removeAttribute("aria-invalid");
+  };
+  $("form").addEventListener("input", limpar);
+  $("form").addEventListener("submit", e => {
+    e.preventDefault();
+    limpar();
+    const ramo = $("ramo").value, rotina = $("rotina").value;
+    const vezes = lerNumero($("vezes").value, 1, 1000);
+    const minutos = lerNumero($("minutos").value, 1, 480);
+    const erros = [
+      [!ramo, "ramo", "Escolha o seu ramo."],
+      [!rotina, "rotina", "Escolha a rotina."],
+      [vezes === null, "vezes", "Vezes por semana: digite um número de 1 a 1000, sem ponto de milhar."],
+      [minutos === null, "minutos", "Minutos: digite um número de 1 a 480."]
+    ].filter(x => x[0]);
+    if (erros.length) {
+      for (const [, id] of erros) $(id).setAttribute("aria-invalid", "true");
+      $("erro").textContent = erros.map(x => x[2]).join(" ");
+      $(erros[0][1]).focus();
+      return;
+    }
+    $("conta").textContent = "Hoje essa rotina toma cerca de " + textoHoras(horasPorMes(vezes, minutos)) + " por mês.";
+    $("formula").textContent = "Conta: " + numero(vezes) + " vezes por semana × " + numero(minutos) + " minutos × 4,3 semanas ÷ 60.";
+    $("zap").href = linkWhatsApp(montarMensagem(ramo, rotina, vezes, minutos));
+    $("zap").hidden = false;
+  });
+}
+</script>
+</body>
+</html>
