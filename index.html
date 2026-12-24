@@ -413,6 +413,21 @@
     @media (max-width:1399px) { .ev-hd::before, .ev-hd::after { display:none; } .of-head { grid-template-columns:1fr 1fr; } .of-grid { grid-template-columns:repeat(3,1fr); margin-top:14px; } .ev-foot { grid-template-columns:1fr; } }
     @media (max-width:900px) { .of-grid { grid-template-columns:1fr 1fr; } .feed { flex-direction:column; align-items:stretch; gap:10px; } .feed h3 { border:0; padding:0; } .feed ul { flex-direction:column; gap:8px; } .feed li { white-space:normal; } .feed li:nth-child(4) { display:flex; } .feed li .ei { font-size:1.3rem; } }
     @media (max-width:600px) { .of-head, .of-grid { grid-template-columns:1fr; } .of-kpi { min-height:0; padding:10px 16px; gap:14px; } .of-kpi > .ei { font-size:3rem; } .of-kpi.wait > .ei { font-size:2.7rem; } .ring { width:76px; height:76px; } .ring b { font-size:1.25rem; } .spark { display:none; } .ev-combo { flex-direction:column; align-items:stretch; gap:6px; padding:10px; } .ev-sel input { padding-block:10px; } .apv { min-height:46px; } }
+    /* pedidos ao vivo (demonstração): verde pronta, vermelha pendente, amarela precisa de você, azul piscando = agora */
+    .fx { margin:0 0 18px; padding:14px; border:1.5px solid rgba(53,150,255,.55); border-radius:12px; background:rgba(5,18,42,.94); }
+    .fx h3 { font-size:1.15rem; } .fx > p { font-size:.86rem; color:var(--muted); margin:4px 0; }
+    .fx-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; margin:10px 0; align-items:start; }
+    .fx-card { display:grid; gap:6px; min-width:0; padding:12px; border:1.5px solid var(--line); border-radius:10px; background:#061724; font-size:.86rem; overflow-wrap:anywhere; }
+    .fx-card h4 { margin:0; font-size:1rem; }
+    .fx-bts { display:flex; gap:8px; } .fx-bts button, .fx-re { min-height:44px; padding:6px 16px; border-radius:8px; border:2px solid #c3d0e8; background:transparent; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
+    .fx-bts button:first-child { flex:1; background:#36e06a; border-color:#36e06a; color:#04200f; }
+    .fx-no { position:relative; margin-top:14px; padding:6px 10px; border:2px solid; border-radius:8px; }
+    .fx-no::before { content:"↓"; position:absolute; left:12px; top:-18px; color:#8ffff0; }
+    .fx-no ul { list-style:none; margin:4px 0 0; padding:0; display:grid; gap:4px; }
+    .fx-no.feito { border-color:#2ecc71; } .fx-no.falta { border-color:#ff4d4d; } .fx-no.trava { border-color:#ffd166; }
+    .fx-no.agora { border-color:#4dc3ff; animation:fx-pisca .9s ease-in-out infinite alternate; }
+    @keyframes fx-pisca { from { box-shadow:0 0 12px #4dc3ff; } to { box-shadow:0 0 0 #4dc3ff; } }
+    .fx li.feito { color:#5fe39a; } .fx li.falta { color:#ff7b7b; } .fx li.agora { color:#6fd0ff; font-weight:700; }
     @media (prefers-reduced-motion: reduce) { .ev * { animation:none !important; transition:none !important; } }
   </style>
 </head>
@@ -567,7 +582,14 @@
       <div class="wrap">
         <div class="ev-hd">
           <h2 id="ev-t"><svg class="ei" aria-hidden="true"><use href="#e-build"/></svg><span>Escritório Virtual ao <em>Vivo</em></span></h2>
-          <p>Uma empresa funcionando de verdade, com equipes de IA e supervisão humana.</p>
+          <p>Demonstração de como funciona: equipes de IA com supervisão humana.</p>
+        </div>
+        <div class="fx" id="fx">
+          <h3>Pedidos ao vivo: a rotina de uma clínica</h3>
+          <p>Demonstração com dados de exemplo. O que é automático anda sozinho; o que depende de uma decisão espera o seu Sim ou Não.</p>
+          <p id="fx-resumo" role="status"></p>
+          <div class="fx-grid" id="fx-grid"></div>
+          <button type="button" class="fx-re" id="fx-re">Recomeçar demonstração</button>
         </div>
         <div class="of-head">
           <div class="of-kpi"><svg class="ei" aria-hidden="true"><use href="#e-people"/></svg><div class="kt"><b id="k-salas">0</b><span>Departamentos<br>trabalhando agora</span></div></div>
@@ -822,7 +844,7 @@ function paint(){var ws=0,rb=0,wt=0;rooms.forEach(function(r){var task=r.d.c[r.i
  r.fill.style.width=Math.round(r.p)+"%";r.btn.hidden=!waiting});
  document.getElementById("k-salas").textContent=ws;document.getElementById("k-robos").textContent=rb;document.getElementById("k-espera").textContent=wt;document.getElementById("k-conc").textContent=conc+" concluídas";
  var load=Math.round(ws/rooms.length*100);document.getElementById("k-carga").textContent=load+"%";document.getElementById("ring").style.setProperty("--p",load);document.getElementById("k-carga-txt").innerHTML="<b>"+ws+"</b> de "+rooms.length+" departamentos"}
-function step(){rooms.forEach(function(r){if(r.flash>0)r.flash--;if(r.ph==="wait"){r.w++;if(r.ok||r.w>22){if(r.ok){log("Você aprovou: "+r.d.c[r.i][0],"you");r.flash=4}r.ph="work";r.ok=false;r.w=0}return}
+function step(){rooms.forEach(function(r){if(r.flash>0)r.flash--;if(r.ph==="wait"){r.w++;if(r.ok){if(r.ok){log("Você aprovou: "+r.d.c[r.i][0],"you");r.flash=4}r.ph="work";r.ok=false;r.w=0}return}
  var before=r.p;r.p+=r.sp+Math.random()*2;if(r.p>=55&&before<55&&!r.asked&&rooms.filter(function(x){return x.ph==="wait"}).length<2&&(r.i%2===0||Math.random()<.4)){r.asked=true;r.p=55;r.ph="wait";r.w=0;log("Aguardando aprovação em "+r.d.n,"");}
  if(r.p>=100){r.p=0;r.asked=false;conc++;log("Concluído em "+r.d.n+": "+r.d.c[r.i][0],"ok");r.i=(r.i+1)%r.d.c.length}});paint()}
 var evSeg=document.getElementById("ev-seg"),simSeg=document.getElementById("sim-seg");
@@ -831,6 +853,42 @@ evSeg.addEventListener("focus",function(){evSeg.select()});
 document.addEventListener("simseg",function(e){if(evSeg.value!==simSeg.value)evSeg.value=simSeg.value;var k=pick(e.detail||"");if(String(e.detail||"").trim().length<2)k="geral";if(k!==curKey){curKey=k;build(k)}});
 var curKey="hospital";evSeg.value="Hospital";build("hospital"); // abre no exemplo Hospital; campo vazio ou ramo fora da lista cai no perfil geral
 
+})();
+</script>
+<script>
+(function(){
+// cartão: [título, departamento, automático, [[equipe, tarefa, robô e modelo]]]
+var BASE=[
+["Confirmar as consultas de amanhã","Agenda",true,[["Confirmação","Ler a agenda de exemplo","Robô Agenda · modelo leve"],["Confirmação","Enviar os lembretes","Robô Mensagens · modelo leve"],["Conferência","Anotar quem confirmou","Robô Agenda · modelo leve"]]],
+["Responder um pedido de orçamento","Atendimento",false,[["Triagem","Entender o pedido","Robô Triador · modelo leve"],["Redação","Escrever a resposta","Robô Redator · modelo médio"],["Redação","Revisar o texto","Robô Revisor · modelo avançado"]]],
+["Lembrar um pagamento em aberto","Financeiro",false,[["Conferência","Conferir o vencimento","Robô Conferente · modelo médio"],["Cobrança","Preparar o lembrete","Robô Cobrança · modelo leve"],["Cobrança","Registrar o envio","Robô Cobrança · modelo leve"]]],
+["Publicar o aviso de horário de feriado","Marketing",false,[["Criação","Escrever o aviso","Robô Redator · modelo médio"],["Criação","Montar a imagem","Robô Designer · modelo avançado"],["Publicação","Agendar a postagem","Robô Postagens · modelo leve"]]]];
+function novo(b){return{t:b[0],d:b[1],p:b[3],i:0,st:b[2]?"run":"ask"}}
+function decide(c,sim){if(c.st==="ask")c.st=sim?"run":"no";return c}
+function avanca(c){if(c.st==="run"&&++c.i>=c.p.length)c.st="done";return c}
+// autoteste
+(function(){var a=novo(["a","d",false,[[],[]]]);console.assert(avanca(a).i===0,"não anda sem o Sim");console.assert(avanca(decide(a,true)).i===1&&a.st==="run","anda após o Sim");console.assert(avanca(a).st==="done"&&avanca(a).i===2,"termina e para");console.assert(decide(novo(["n","d",false,[[]]]),false).st==="no","Não encerra")})();
+var grid=document.getElementById("fx-grid"),cs=[],els=[];
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+function no(cls,txt){var d=el("div","fx-no "+cls);d.appendChild(el("b","",txt));return d}
+function desenha(k){var c=cs[k],box=els[k],n=c.p.length,cur=c.st==="run"?c.p[c.i]:null;box.textContent="";
+ box.appendChild(el("h4","",c.t));
+ box.appendChild(el("span","",c.st==="ask"?"✋ Precisa de você · "+c.d:c.st==="no"?"Você disse não. Nada foi feito.":c.st==="done"?"✅ Pronto · "+c.d+" · "+n+" de "+n+" tarefas":"Etapa "+(c.i+1)+" de "+n+" · "+c.d+" · equipe "+cur[0]));
+ if(c.st==="no")return;
+ if(c.st==="ask"){var bts=el("div","fx-bts");[["Sim, pode",true],["Não",false]].forEach(function(o){var b=el("button","",o[0]);b.type="button";b.setAttribute("aria-label",o[0]+": "+c.t);b.onclick=function(){decide(c,o[1]);desenha(k);resumo();box.focus()};bts.appendChild(b)});box.appendChild(bts);return}
+ var org=el("div","");org.appendChild(no("feito","📩 Pedido chegou"));org.appendChild(no("feito","🏢 Departamento: "+c.d));
+ var eqs=[];c.p.forEach(function(t){if(eqs.indexOf(t[0])<0)eqs.push(t[0])});
+ eqs.forEach(function(q){var ts=c.p.map(function(t,j){return{t:t,j:j}}).filter(function(x){return x.t[0]===q}),atual=cur&&cur[0]===q,feita=ts.every(function(x){return x.j<c.i});
+  var d=no(atual?"agora":feita?"feito":"falta","👥 Equipe "+q+(atual?" · agora: "+cur[1]:"")),ul=el("ul","");
+  ts.forEach(function(x){var s=x.j<c.i?["feito","Pronta"]:cur&&x.j===c.i?["agora","Fazendo agora"]:["falta","Pendente"];ul.appendChild(el("li",s[0],s[1]+": "+x.t[1]+" ("+x.t[2]+")"))});
+  d.appendChild(ul);org.appendChild(d)});
+ org.appendChild(no(c.st==="done"?"feito":"falta",c.st==="done"?"✅ Concluído":"Conclusão: pendente"));box.appendChild(org)}
+function resumo(){var q={run:0,ask:0,done:0,no:0};cs.forEach(function(c){q[c.st]++});document.getElementById("fx-resumo").textContent="Em andamento: "+q.run+" · Esperando você: "+q.ask+" · Prontas: "+q.done+(q.no?" · Recusadas: "+q.no:"")}
+function reinicia(){cs=BASE.map(novo);els=[];grid.textContent="";cs.forEach(function(c,k){var a=el("article","fx-card");a.tabIndex=-1;els.push(a);grid.appendChild(a);desenha(k)});resumo()}
+document.getElementById("fx-re").onclick=reinicia;
+reinicia();
+// só anda quando o painel já apareceu na tela, para o visitante ver o passo a passo
+setInterval(function(){var r=grid.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;cs.forEach(function(c,k){if(c.st==="run"){avanca(c);desenha(k);if(c.st==="done")resumo()}})},3000);
 })();
 </script>
 </body>
