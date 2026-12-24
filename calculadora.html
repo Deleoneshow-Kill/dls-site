@@ -69,9 +69,6 @@
       <label for="minutos">Quantos minutos leva cada vez?</label>
       <input id="minutos" type="text" inputmode="decimal" maxlength="7" placeholder="Ex.: 15" aria-describedby="erro">
 
-      <label for="parte">Quanto dessa rotina o robô faria? (%, você escolhe)</label>
-      <input id="parte" type="text" inputmode="decimal" maxlength="3" value="50" aria-describedby="erro">
-
       <label for="hora">Quanto custa a hora de quem faz? (R$, se quiser)</label>
       <input id="hora" type="text" inputmode="decimal" maxlength="7" placeholder="Ex.: 25" aria-describedby="erro">
 
@@ -93,6 +90,10 @@
 <script>
 "use strict";
 const SEMANAS_POR_MES = 4.3;
+// quanto da rotina o robô assume (%): estimativa inicial da DLS, sem medição ainda; ajustar com os pilotos
+const PARTE = { "Responder clientes e tirar dúvidas": 60, "Marcar e confirmar horários": 70, "Fazer orçamentos e propostas": 50,
+  "Digitar ou copiar dados de um lugar para outro": 70, "Conferir documentos, notas ou planilhas": 50, "Fazer cobranças": 60,
+  "Montar relatórios": 60, "Outra rotina": 40 };
 
 // Aceita "15" ou "2,5"; recusa "1.000", "1e3", negativos e vazio.
 function lerNumero(texto, min, max) {
@@ -144,6 +145,7 @@ function autoteste() {
   console.assert(textoHoras(21.5) === "21,5 horas" && textoHoras(1) === "1 hora", "texto das horas");
   console.assert(comparar(20, 50)[2] === "Economia: 10 horas por mês, 2 vezes menos tempo", "comparação");
   console.assert(comparar(20, 100)[1].startsWith("Com o robô: 0 hora"), "tudo automatizado");
+  console.assert([...Object.values(PARTE)].every(v => v > 0 && v < 100), "estimativas");
   const url = linkWhatsApp(montarMensagem("Clínica", "A & B", 20, 15));
   console.assert(url.startsWith("https://wa.me/5511958007085?text=") && url.includes("A%20%26%20B") && url.includes("21%2C5%20horas"), "link");
 }
@@ -164,10 +166,9 @@ if (typeof document !== "undefined") {
     const ramo = $("ramo").value, rotina = $("rotina").value;
     const vezes = lerNumero($("vezes").value, 1, 1000);
     const minutos = lerNumero($("minutos").value, 1, 480);
-    const parte = lerNumero($("parte").value, 1, 100);
+    const parte = PARTE[rotina];
     const custo = $("hora").value.trim(), hora = custo ? lerNumero(custo, 1, 10000) : 0;
     const erros = [
-      [parte === null, "parte", "Parte do robô: digite um número de 1 a 100."],
       [hora === null, "hora", "Custo da hora: digite um número de 1 a 10000, sem ponto de milhar."],
       [!ramo, "ramo", "Escolha o seu ramo."],
       [!rotina, "rotina", "Escolha a rotina."],
@@ -184,7 +185,7 @@ if (typeof document !== "undefined") {
     $("conta").textContent = "Comparação por mês";
     $("comparacao").replaceChildren(...linhas.map(t => Object.assign(document.createElement("li"), { textContent: t })));
     $("formula").textContent = "Conta: " + numero(vezes) + " vezes por semana × " + numero(minutos) + " minutos × 4,3 semanas ÷ 60. " +
-      "Simulação com os seus números, considerando o robô fazendo " + numero(parte) + "% da rotina. Não é promessa: o resultado real a gente mede na análise gratuita.";
+      "Estimativa nossa para essa rotina: o robô faz cerca de " + numero(parte) + "%. Não é promessa: o resultado real a gente mede na análise gratuita.";
     $("zap").href = linkWhatsApp(montarMensagem(ramo, rotina, vezes, minutos) + "\nNa simulação: " + linhas[2] + ".");
     $("zap").hidden = false;
   });
